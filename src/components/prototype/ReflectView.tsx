@@ -4,7 +4,7 @@ import { ArrowRight, Check, LayoutGrid, List } from "lucide-react";
 import { DailyCheckIn } from "@/lib/prototype/types";
 import { prettyDate, relativeDay } from "@/lib/prototype/seed";
 import { filterReflections } from "@/lib/prototype/journal";
-import { Empty, SectionHeading } from "./UI";
+import { Empty } from "./UI";
 import Illustration from "./Illustration";
 import { MoodIcon, EnergyIcon, moodLabels, energyLabels, ratingIndex } from "./ReflectionIcons";
 
@@ -69,7 +69,12 @@ export default function ReflectView({ entries, onWrite }: { entries: DailyCheckI
   const todayEntry = entries.find((entry) => entry.date === today);
   const invalidRange = !!from && !!to && from > to;
   return <div className="reflect-view">
-    <SectionHeading eyebrow="A MOMENT FOR YOURSELF" title="Reflect." />
+    <div className="page-intro">
+      <div>
+        <p className="eyebrow">A MOMENT FOR YOURSELF</p>
+        <h1>Reflect.</h1>
+      </div>
+    </div>
     <section className="journal-invitation">
       <div><p className="eyebrow"><span className="green-dot" />{prettyDate(today, { weekday: "long", month: "long", day: "numeric" })}</p>
         <h2>{todayEntry ? "There is always room for another thought." : "Pause. Notice. Make room for you."}</h2>

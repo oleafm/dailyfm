@@ -1,4 +1,5 @@
 "use client";
+import HomeFlipClock from "./HomeFlipClock";
 import { useEffect, useRef, useState } from "react";
 import { countdownTarget, finishTimer, timerDisplay, timerElapsed, TimerMode } from "@/lib/prototype/active-timer";
 import { advancePomodoro, pomodoroPhaseElapsed, savePomodoroLogs, validPomodoroSettings } from "@/lib/prototype/pomodoro";
@@ -671,15 +672,11 @@ function Workspace({
                   <p>
                     {area === "do"
                       ? "You don’t have to do it all. Just something that matters."
-                      : "A walk. A conversation. A moment that feels like you."}
+                      : (<><strong>{String(todays.length).padStart(2, "0")}</strong>{" "}meaningful moments today</>)}
                   </p>
                 </div>
                 <div className="today-note">
-                  <Illustration kind={area === "do" ? "steps" : "balance"} />
-                  <span>
-                    <strong>{String(todays.length).padStart(2, "0")}</strong>{" "}
-                    meaningful moments today
-                  </span>
+                  <HomeFlipClock />
                 </div>
               </div>
               <div className="dashboard-grid">
