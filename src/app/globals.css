@@ -1298,7 +1298,7 @@ h1 em {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
-.project-card {
+.project-card.card {
   padding: 0;
   text-align: left;
   overflow: hidden;
@@ -1309,46 +1309,37 @@ h1 em {
 .project-card:hover {
   transform: translateY(-4px);
 }
-.project-art {
-  height: 169px;
+.project-card-header {
   width: 100%;
-  position: relative;
-  padding: 21px;
+  padding: 22px 25px 24px;
+  background: var(--ink);
+  color: #fff;
+}
+.project-card-index {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  color: #181818;
-  background: #e8e8e8;
+  margin-bottom: 22px;
 }
-.project-art.clay {
-  background: #ededed;
-}
-.project-art.lavender {
-  background: #e3e3e3;
-}
-.project-art > span {
-  color: #777;
-  font-size: 10px;
+.project-card-index > span {
+  color: var(--accent);
+  font-size: 12px;
   font-weight: 600;
 }
-.project-glyph {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-.project-glyph > svg {
-  width: 180px;
-  height: 135px;
-}
-.project-copy {
-  padding: 25px;
-  width: 100%;
-}
-.project-copy h2 {
+.project-card-index > svg { color: #ccc; }
+.project-card-header h2 {
   font-size: 25px;
   letter-spacing: -1px;
+  overflow-wrap: anywhere;
 }
+.project-copy {
+  padding: 20px 25px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.project-copy > p.project-description { margin: 0 0 16px; min-height: 0; }
 .project-copy > p {
   color: #888;
   font-size: 11px;
@@ -1360,7 +1351,7 @@ h1 em {
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr;
   gap: 10px;
-  margin: 28px 0 26px;
+  margin: 22px 0 0;
 }
 .project-evidence strong {
   font-size: 24px;
@@ -1369,7 +1360,7 @@ h1 em {
 }
 .project-evidence small {
   display: block;
-  color: #999;
+  color: #bbb;
   font-size: 9px;
   margin-top: 7px;
   letter-spacing: 0;
@@ -1385,9 +1376,10 @@ h1 em {
 .project-copy > p.last-note {
   font-size: 11px;
   margin: 15px 0 18px;
-  min-height: 40px;
+  min-height: 0;
 }
 .project-milestones {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3040,17 +3032,10 @@ h1 em {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  .project-art {
-    height: 175px;
-  }
-  .project-glyph > svg {
-    width: 195px;
-    height: 145px;
-  }
   .project-copy {
     padding: 26px;
   }
-  .project-copy h2 {
+  .project-card-header h2 {
     font-size: 28px;
   }
   .project-copy > p {
@@ -4146,36 +4131,21 @@ h1 em {
 }
 
 
-/* Activity filters non-overlapping grid */
-.activity-history-heading {
-  min-width: 0;
-}
-
-.activity-history-filters {
-  flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(170px, 100%), 1fr)
-  );
-  align-items: end;
-  gap: 12px;
-  width: 100%;
-  max-width: 900px;
-  min-width: 0;
-}
-
-.activity-history-filters label {
-  display: grid;
-  gap: 7px;
-  width: 100%;
-  min-width: 0;
-}
-
-.activity-history-filters .quiet-select {
-  display: block;
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  margin: 0;
+/* Keep the history controls together, including on small screens. */
+.activity-history-heading { flex-direction: row; flex-wrap: wrap; align-items: start; gap: 18px; min-width: 0; }
+.activity-history-intro { flex: 1 1 140px; }
+.activity-history-filters { flex: 3 1 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: auto; min-width: 0; }
+.activity-history-filters label { display: grid; gap: 7px; min-width: 0; }
+.activity-history-filters .quiet-select { display: block; width: 100%; max-width: none; min-width: 0; margin: 0; }
+.activity-log-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.activity-log-heading .section-heading { margin-bottom: 0; min-width: 0; }
+.activity-log-heading .primary-button { flex-shrink: 0; }
+.today-intro .today-note { margin-left: auto; padding: 0; align-items: flex-end; align-self: flex-end; }
+.today-intro .home-flip-clock { width: fit-content; }
+.editorial-note .quote-author { display: block; margin-top: 12px; color: #ccc; font-size: 12px; font-style: normal; }
+@media (max-width: 500px) {
+  .activity-log-heading { gap: 10px; }
+  .activity-log-heading .primary-button { padding: 10px; font-size: 11px; }
+  .activity-history-filters { gap: 6px; }
+  .activity-history-filters .quiet-select { padding-left: 8px; padding-right: 22px; font-size: 11px; }
 }

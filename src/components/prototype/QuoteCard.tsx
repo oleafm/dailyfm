@@ -1,8 +1,17 @@
+"use client";
+import { useEffect, useState } from "react";
+import { perspectiveQuotes } from "@/lib/prototype/quotes";
 import { Quote } from "lucide-react";
 export default function QuoteCard({ weekly = false, compact = false }: { weekly?: boolean; compact?: boolean }) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const interval = window.setInterval(() => setIndex(current => (current + 1) % perspectiveQuotes.length), 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const quote = perspectiveQuotes[index];
   return <blockquote className={`editorial-note${compact ? " quote-compact" : ""}`}>
     <Quote className="quote-mark" size={28} strokeWidth={1.5} aria-hidden="true" />
-    <div><span className="eyebrow">A little perspective</span><p>{weekly ? "Patterns are invitations to get curious. They’re never a verdict." : "Progress is easier to see when you leave a little evidence behind."}</p></div>
+    <div><span className="eyebrow">A little perspective</span><p>{quote.text}</p><cite className="quote-author">— {quote.author}</cite></div>
     <svg className="quote-illustration" viewBox="0 0 160 128" fill="none" aria-hidden="true">
       <path d="M31 18 Q38 18 39 8 Q40 18 49 18 Q40 20 39 29 Q37 20 31 18Z" fill="#c4e500" />
       <circle cx="82" cy="67" r="34" stroke="white" strokeWidth="1.5" />

@@ -91,12 +91,13 @@ export default function ActivityGrid({
           <label>Category<select aria-label="Activity grid category" className="quiet-select" value={filters.category} onChange={event => onFiltersChange({ ...filters, category: event.target.value })}>
             <option value="">All categories</option>{categories.map(category => <option key={category} value={category}>{category}</option>)}
           </select></label>
-          {!!years.length && <label>Year<select aria-label="Activity grid year" className="quiet-select activity-year-select" value={selectedYear ?? "recent"} onChange={(event) => setYear(event.target.value === "recent" ? null : Number(event.target.value))}>
-            <option value="recent">Recent</option>{years.map((value) => <option key={value} value={value}>{value}</option>)}
-          </select></label>}
-          <label>Date range<select aria-label="Activity grid range" className="quiet-select" value={selectedYear === null ? weeks : "year"} onChange={(event) => { if (event.target.value === "year") return; chosenRange.current = true; setYear(null); setWeeks(Number(event.target.value)); }}>
-            {selectedYear !== null && <option value="year">Full year</option>}
+          <label>Range<select aria-label="Activity grid range" className="quiet-select" value={selectedYear === null ? weeks : `year-${selectedYear}`} onChange={(event) => {
+            chosenRange.current = true;
+            if (event.target.value.startsWith("year-")) setYear(Number(event.target.value.slice(5)));
+            else { setYear(null); setWeeks(Number(event.target.value)); }
+          }}>
             <option value={52}>Last 52 weeks</option><option value={26}>Last 26 weeks</option><option value={16}>Last 16 weeks</option>
+            {!!years.length && <optgroup label="Calendar year">{years.map(value => <option key={value} value={`year-${value}`}>{value}</option>)}</optgroup>}
           </select></label>
         </div>
       </div>

@@ -166,11 +166,13 @@ export function PlanCard({
 }) {
   if (area === "be") return (
     <section className="card plan-card activity-log-card">
-      <SectionHeading title="Forgot to log an activity?" />
+      <div className="activity-log-heading">
+        <SectionHeading title="Forgot to log an activity?" />
+        <button className="primary-button" onClick={onNew}>
+          <Plus size={16} aria-hidden="true" /> Log an activity
+        </button>
+      </div>
       <p className="activity-log-description">Add something you’ve already done, today or on an earlier date.</p>
-      <button className="primary-button" onClick={onNew}>
-        <Plus size={16} aria-hidden="true" /> Log an activity
-      </button>
       <div className="category-strip" aria-label="Log an activity by category">
         {[
           { label: "Move", icon: Footprints },
@@ -449,27 +451,12 @@ export function ProjectsView({
               key={p.id}
               onClick={() => onSelect(p.id)}
             >
-              <div className={`project-art ${p.color}`}>
-                <span>0{index + 1}</span>
-                <div
-                  className={`project-glyph glyph-${index % 3}`}
-                  aria-hidden="true"
-                >
-                  <Illustration
-                    kind={
-                      index % 3 === 0
-                        ? "steps"
-                        : index % 3 === 1
-                          ? "orbit"
-                          : "door"
-                    }
-                  />
+              <div className="project-card-header">
+                <div className="project-card-index">
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <ArrowUpRight size={20} aria-hidden="true" />
                 </div>
-                <ArrowUpRight size={20} />
-              </div>
-              <div className="project-copy">
                 <h2>{p.name}</h2>
-                <p>{p.description}</p>
                 <div className="project-evidence">
                   <strong>
                     {duration(stats.minutes)}
@@ -484,6 +471,9 @@ export function ProjectsView({
                     <small>{projectArea(p) === "be" ? "days this week" : "tasks done"}</small>
                   </strong>
                 </div>
+              </div>
+              <div className="project-copy">
+                {p.description && <p className="project-description">{p.description}</p>}
                 <div className="project-last">
                   <span className={`project-dot ${p.color}`} />
                   Active {stats.days} of the last 7 days
