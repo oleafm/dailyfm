@@ -31,15 +31,12 @@ import {
   PrototypeState,
   Task,
   TimerSession,
-  WeeklyInsight,
 } from "@/lib/prototype/types";
 import { dateKey, duration, prettyDate, relativeDay } from "@/lib/prototype/seed";
 import { chronologicalActivities, displayTime } from "@/lib/prototype/sessions";
 import { Empty, SectionHeading } from "./UI";
 import Illustration from "./Illustration";
-import QuoteCard from "./QuoteCard";
 import { clock } from "./TimerCard";
-import { weeklySummary } from "@/lib/prototype/weekly";
 import { projectArea, projectCounts, projectsInArea } from "@/lib/prototype/projects";
 import { projectCompletions, taskHistory } from "@/lib/prototype/tasks";
 
@@ -661,158 +658,6 @@ export function MemoriesView({
           </p>
         </div>
       </div>
-    </>
-  );
-}
-export function InsightsView({
-  state,
-  area,
-  onCheckIn,
-  onLogActivity,
-  onProject,
-}: {
-  state: PrototypeState;
-  area: Area;
-  onCheckIn: () => void;
-  onLogActivity: () => void;
-  onProject: (id?: string) => void;
-}) {
-  const from = relativeDay(-6), today = relativeDay(0);
-  const { recent, activeDays, checkInDays, project } = weeklySummary(state, from, today, area);
-  const time = recent.reduce((sum, a) => sum + a.minutes, 0);
-  const groups = recent.reduce<Record<string, number>>((all, a) => {
-    all[a.category] = (all[a.category] || 0) + a.minutes;
-    return all;
-  }, {});
-  const sorted = Object.entries(groups).sort((a, b) => b[1] - a[1]);
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const date = relativeDay(i - 6);
-    const acts = recent.filter((a) => a.date === date);
-    return {
-      date,
-      do: acts
-        .filter((a) => a.area === "do")
-        .reduce((s, a) => s + a.minutes, 0),
-      be: acts
-        .filter((a) => a.area === "be")
-        .reduce((s, a) => s + a.minutes, 0),
-    };
-  });
-  const max = Math.max(60, ...days.map((d) => d.do + d.be));
-  const insights: WeeklyInsight[] = [
-    {
-      id: "i1",
-      eyebrow: "MORE THAN IT FELT LIKE",
-      title: recent.length ? `${recent.length} little ${recent.length === 1 ? "piece" : "pieces"} of evidence.` : "Your next small step starts here.",
-      body: recent.length
-        ? `You logged ${recent.length} ${recent.length === 1 ? "activity" : "activities"} across ${activeDays} ${activeDays === 1 ? "day" : "days"} in the last seven days. Small moments count, even when the week feels like a blur.`
-        : "No activities logged in the last seven days. Make room for one small thing today—a focused session, a walk, or a moment to reflect.",
-    },
-    {
-      id: "i2",
-      eyebrow: "SOMETHING IS TAKING SHAPE",
-      title: project ? project.project.name : "A little step can start something.",
-      body: project
-        ? `You worked on ${project.project.name} on ${project.days} ${project.days === 1 ? "day" : "days"} in the last seven days${project.minutes > 0 ? `, with ${duration(project.minutes)} of logged time` : ""}. Each small step is something to build on.`
-        : "No project activity logged in the last seven days. Pick something you care about and take one small step today. Little steps, repeated over time, can bring real results.",
-    },
-    {
-      id: "i3",
-      eyebrow: "A LITTLE CURIOSITY",
-      title: checkInDays ? "Make room to notice." : "How did it feel to be you?",
-      body: checkInDays
-        ? `You reflected on ${checkInDays} ${checkInDays === 1 ? "day" : "days"} in the last seven days. Revisit those moments and notice what mattered to you.`
-        : "No reflections recorded in the last seven days. Take a moment to notice how you feel today. A few words—or just a check-in—are enough.",
-    },
-  ];
-  const actions = [
-    { label: "Log an activity", run: onLogActivity },
-    { label: project ? "Continue this project" : "Choose a project", run: () => onProject(project?.project.id) },
-    { label: state.checkIns.some((entry) => entry.date === today) ? "Revisit today’s reflection" : "A moment to check in", run: onCheckIn },
-  ];
-  return (
-    <>
-      <div className="page-intro">
-        <p className="eyebrow">
-          <span className="live-dot" />
-          The last seven days ·{" "}
-          {prettyDate(relativeDay(-6), { month: "short", day: "numeric" })} —{" "}
-          {prettyDate(relativeDay(0), { month: "short", day: "numeric" })}
-        </p>
-        <h1>A week, in perspective.</h1>
-        <p>Sometimes you need to step back to see what’s been growing.</p>
-      </div>
-      <div className="insights-top">
-        <section className="card weekly-chart">
-          <SectionHeading title="Time, intentionally spent." />
-          <div className="weekly-total">
-            {duration(time)}
-            <span>made room for this week</span>
-          </div>
-          <div className="week-bars">
-            {days.map((d) => (
-              <div className="week-bar-column" key={d.date}>
-                <div className="bar-space">
-                  <div
-                    className="bar-stack"
-                    style={{ height: `${((d.do + d.be) / max) * 100}%` }}
-                    title={`${prettyDate(d.date)}: ${area === "do" ? "Do" : "Be"} ${duration(d[area])}`}
-                  >
-                    <div className="bar-do" style={{ flex: d.do }} />
-                    <div className="bar-be" style={{ flex: d.be }} />
-                  </div>
-                </div>
-                <span>{prettyDate(d.date, { weekday: "short" })}</span>
-              </div>
-            ))}
-          </div>
-          <div className="chart-legend">
-            <span>
-              <i className={area === "do" ? "bar-do" : "bar-be"} />
-              {area === "do" ? "Do · meaningful output" : "Be · a life well lived"}
-            </span>
-          </div>
-        </section>
-        <section className="card time-breakdown">
-          <SectionHeading
-            eyebrow="WHERE YOUR ATTENTION WENT"
-            title="A little of everything."
-          />
-          {sorted.map(([category, minutes]) => (
-            <div key={category}>
-              <span>{category}</span>
-              <strong>{duration(minutes)}</strong>
-              <i
-                style={{ width: `${(minutes / (sorted[0]?.[1] || 1)) * 100}%` }}
-              />
-            </div>
-          ))}
-          {!sorted.length && (
-            <Empty>Your intentional time will appear here.</Empty>
-          )}
-        </section>
-      </div>
-      <div className="section-heading notes-heading">
-        <div>
-          <p className="eyebrow">PATTERN NOTES</p>
-          <h2>A few things worth noticing.</h2>
-        </div>
-      </div>
-      <div className="insight-grid">
-        {insights.map((insight, i) => (
-          <article className="insight-card" key={insight.id}>
-            <span className="insight-number">0{i + 1}</span>
-            <p className="eyebrow">{insight.eyebrow}</p>
-            <h2>{insight.title}</h2>
-            <p>{insight.body}</p>
-            <button className="text-button" onClick={actions[i].run}>
-              {actions[i].label}
-              <ArrowUpRight size={16} />
-            </button>
-          </article>
-        ))}
-      </div>
-      <QuoteCard weekly />
     </>
   );
 }

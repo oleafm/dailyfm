@@ -1,5 +1,7 @@
 "use client";
 import HomeFlipClock from "./HomeFlipClock";
+import WeeklyInsights, { WeeklyPreview } from "./WeeklyInsights";
+import { InsightScope } from "@/lib/prototype/weekly-report";
 import { useEffect, useRef, useState } from "react";
 import { countdownTarget, finishTimer, timerDisplay, timerElapsed, TimerMode } from "@/lib/prototype/active-timer";
 import { advancePomodoro, pomodoroPhaseElapsed, savePomodoroLogs, validPomodoroSettings } from "@/lib/prototype/pomodoro";
@@ -62,7 +64,6 @@ import {
 } from "./Forms";
 import {
   ActivityRows,
-  InsightsView,
   MemoriesView,
   PlanCard,
   ProjectsView,
@@ -96,7 +97,7 @@ const navigation: { view: View; label: string; icon: typeof Grid2X2 }[] = [
   { view: "today", label: "Today", icon: Grid2X2 },
   { view: "projects", label: "Projects", icon: Feather },
   { view: "reflect", label: "Reflect", icon: Leaf },
-  { view: "insights", label: "Weekly notes", icon: BookOpen },
+  { view: "insights", label: "Weekly insights", icon: BookOpen },
 ];
 const TIMER_KEY = "timerfm-active-timer-v1";
 export default function PrototypeApp(props: { initialView?: View; initialProject?: string | null; initialTask?: string | null }) {
@@ -127,6 +128,7 @@ function Workspace({
     category: historyFilters.area === area && historyOptions.categories.includes(historyFilters.category) ? historyFilters.category : "",
   };
   const historyActivities = filterActivityHistory(state.activities, effectiveHistoryFilters);
+  const [insightScope, setInsightScope] = useState<InsightScope>("all");
   const [view, setView] = useState<View>(initialView === "tasks" ? "projects" : initialView),
     [selectedProject, setSelectedProject] = useState<string | null>(
       initialProject,
@@ -311,6 +313,7 @@ function Workspace({
     const targetProject = next === "projects" ? state.projects.find((item) => item.id === project) : undefined;
     const targetArea = targetProject ? projectArea(targetProject) : nextArea;
     setView(next);
+    if (next === "insights") setInsightScope("all");
     setSelectedTask(null);
     setArea(targetArea);
     setSelectedProject(project);
@@ -592,7 +595,7 @@ function Workspace({
             </span>
             <span className="mobile-brand">do.daily</span>
           </div>
-          <div className="area-switch" aria-label="Choose an area">
+          {view === "insights" ? <div className="area-switch" role="group" aria-label="Weekly insight scope">{(["all", "do", "be"] as const).map(scope => <button key={scope} className={insightScope === scope ? "selected" : ""} aria-pressed={insightScope === scope} onClick={() => setInsightScope(scope)}>{scope === "all" ? "All" : scope === "do" ? "Do" : "Be"}</button>)}</div> : <div className="area-switch" aria-label="Choose an area">
             <button
               className={area === "do" ? "selected" : ""}
               aria-pressed={area === "do"}
@@ -613,7 +616,7 @@ function Workspace({
               <Leaf size={14} />
               Be<span>be here for life</span>
             </button>
-          </div>
+          </div>}
           <button
             className="quick-log"
             aria-label="Log an activity"
@@ -680,6 +683,7 @@ function Workspace({
                 </div>
               </div>
               <div className="dashboard-grid">
+                <div className="today-history-column">
                 <ActivityGrid
                   activities={historyActivities}
                   area={area}
@@ -691,6 +695,8 @@ function Workspace({
                   onDay={(date) => setDialog({ type: "day", id: date, history: true })}
                   onMomentum={() => setDialog({ type: "momentum", history: true })}
                 />
+                <WeeklyPreview state={state} today={today} scope={area} onOpen={() => { navigate("insights"); setInsightScope(area); }} />
+                </div>
                 <div ref={focusRef}>
                   <TimerCard
                     clockRef={clockRef}
@@ -784,13 +790,7 @@ function Workspace({
           )}
           {view === "reflect" && <ReflectView entries={state.checkIns} onWrite={(date) => setDialog({ type: "checkin", id: date })} />}
           {view === "insights" && (
-            <InsightsView
-              state={state}
-              area={area}
-              onCheckIn={() => setDialog({ type: "checkin" })}
-              onLogActivity={() => setDialog({ type: "activity" })}
-              onProject={(id) => navigate("projects", id)}
-            />
+            <WeeklyInsights state={state} today={today} scope={insightScope} onProject={(id) => navigate("projects", id)} />
           )}
           <footer className="page-footer">
             <span className="footer-brand">do.daily</span>
@@ -811,7 +811,7 @@ function Workspace({
             onClick={() => navigate(next)}
           >
             <Icon size={19} strokeWidth={1.5} />
-            <span>{label === "Weekly notes" ? "Notes" : label}</span>
+            <span>{label === "Weekly insights" ? "Insights" : label}</span>
           </button>
         ))}
       </nav>

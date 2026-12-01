@@ -28,7 +28,7 @@ Validate types with `npx tsc --noEmit`. For real accounts and persistent time lo
 - **Projects:** see focused time, sessions, active days, and completed tasks. Create a project; add or complete your own milestones.
 - **Check-in:** record mood, what moved forward, and what is on your mind. Revisit and edit the same day's entry.
 - **Memories:** create Explore / Build / Stretch invitations, add an experience with a note, record whether you would do it again, and browse the archive. Photo uploads and photo displays are deferred until after MVP.
-- **Weekly notes:** see the last seven days of intentional time and a category breakdown. Pattern notes are simulated from local activity data; they are not live AI analysis or health advice.
+- **Weekly insights:** review Monday–Sunday weeks across All / Do / Be. See logged time, focus sessions, completed tasks, active days, and friendly category/project highlights. The current week compares matching days of the previous week; earlier weeks compare complete weeks. Today includes a linked highlight below the activity chart. Insights are computed from real logged activity, exclude sample history and journal data, and use no AI or email service. Run `npm run test:weekly` for reporting checks. Historical reports reflect edits and deletions; they are not stored snapshots.
 
 ## Account data and demo data
 
