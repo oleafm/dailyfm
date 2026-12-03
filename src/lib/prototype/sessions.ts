@@ -21,17 +21,13 @@ export function parseFocusedDuration(value: string): number | null {
   const seconds = Number(parts[1]) * 3600 + Number(parts[2]) * 60 + Number(parts[3]);
   return seconds > 0 ? seconds : null;
 }
-export function recordedSessionSeconds(timer: ActiveTimer): number {
-  const elapsed = (Date.parse(timer.endedAt || new Date().toISOString()) - Date.parse(timer.startedAt)) / 1000;
-  return Number.isFinite(elapsed) ? Math.max(1, Math.floor(elapsed)) : 0;
-}
 
 export function finishSession(state: PrototypeState, timer: ActiveTimer, seconds: number, details: SessionDetails, makeId: () => string): PrototypeState {
   const endedAt = timer.endedAt || new Date().toISOString();
   const date = dateKey(new Date(endedAt));
   const measuredSeconds = Math.max(1, Math.floor(seconds));
   const durationSeconds = details.durationSeconds ?? measuredSeconds;
-  if (!Number.isInteger(durationSeconds) || durationSeconds < 1 || (details.durationSeconds !== undefined && durationSeconds > recordedSessionSeconds({ ...timer, endedAt }))) throw new Error("Focused time must fit within the recorded session.");
+  if (!Number.isSafeInteger(durationSeconds) || durationSeconds < 1) throw new Error("Focused time must be a positive whole number of seconds.");
   const adjustment = durationSeconds !== measuredSeconds ? { durationAdjusted: true, originalDurationSeconds: measuredSeconds } : {};
   const id = makeId();
   const title = details.title.trim() || "Focus session";

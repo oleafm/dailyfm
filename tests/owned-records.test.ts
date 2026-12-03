@@ -74,3 +74,13 @@ it("keeps every populated personal-data collection private across accounts",asyn
   assert.equal((await db.query(`delete from public.daily_${table} where user_id=$1 returning user_id`,[alice])).rows.length,0);
  }
 });
+it("persists added focus time beyond the measured window without changing timestamps",async()=>{
+ const record=await load(alice);
+ const session={id:"added-time",title:"Missed focus",area:"do",category:"Work",startedAt:"2026-12-03T08:35:00Z",endedAt:"2026-12-03T08:36:00Z",date:"2026-12-03",durationSeconds:908,originalDurationSeconds:60,durationAdjusted:true,note:""};
+ record.data.sessions.push(session);
+ record.data.activities.push({id:"session-added-time",title:session.title,area:"do",category:"Work",kind:"session",source:"timer",date:session.date,minutes:908/60,startedAt:session.startedAt,endedAt:session.endedAt});
+ await save(record.data,record.revision);
+ const loaded=await load(alice);
+ assert.deepEqual(loaded.data.sessions.find((s:any)=>s.id===session.id),session);
+ assert.equal(loaded.data.activities.find((a:any)=>a.id==="session-added-time").minutes,908/60);
+});

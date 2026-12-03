@@ -78,12 +78,27 @@ it("stores corrected focus duration and its original measurement while preservin
   const state=finishSession(fresh(),timer,120,{...details,durationSeconds:60},()=>"corrected");
   assert.equal(state.sessions[0].durationSeconds,60);assert.equal(state.sessions[0].originalDurationSeconds,120);assert.equal(state.sessions[0].durationAdjusted,true);assert.equal(state.activities[0].minutes,1);assert.equal(state.sessions[0].startedAt,timer.startedAt);assert.equal(state.sessions[0].endedAt,timer.endedAt);
 });
-it("rejects corrected focus beyond the recorded window, negative, zero, or fractional duration",()=>{
-  for(const durationSeconds of [0,-1,0.5,1801])assert.throws(()=>finishSession(fresh(),timer,120,{...details,durationSeconds},()=>"invalid"),/recorded session/);
+it("rejects negative, zero, fractional, non-finite, or unsafe focused duration",()=>{
+  for(const durationSeconds of [0,-1,0.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1])assert.throws(()=>finishSession(fresh(),timer,120,{...details,durationSeconds},()=>"invalid"),/positive whole number/);
 });
 
 it("saving a reviewed task session adds a log and leaves the task open",()=>{
   const state=fresh();state.tasks=[{id:"task",title:"Integrate Stripe",area:"do",category:"Work",completed:false}];
   const result=finishSession(state,timer,120,{...details,taskId:"task",durationSeconds:90},()=>"reviewed");
   assert.equal(result.tasks[0].completed,false);assert.equal(result.tasks[0].status,"in_progress");assert.equal(result.sessions[0].taskId,"task");assert.equal(result.sessions[0].durationSeconds,90);assert.equal(result.activities.filter(activity=>activity.kind==="task").length,0);
+});
+
+it("allows adding missed time while retaining actual timestamps and measured duration",()=>{
+  for (const mode of ["stopwatch", "countdown"] as const) {
+    const shortTimer = { ...timer, mode, startedAt: "2026-10-28T10:35:00Z", endedAt: "2026-10-28T10:36:00Z", elapsed: 60, runningSince: null };
+    const state = finishSession(fresh(), shortTimer, 60, { ...details, durationSeconds: 908 }, () => mode);
+    assert.equal(state.sessions[0].durationSeconds, 908);
+    assert.equal(state.sessions[0].originalDurationSeconds, 60);
+    assert.equal(state.sessions[0].durationAdjusted, true);
+    assert.equal(state.sessions[0].startedAt, shortTimer.startedAt);
+    assert.equal(state.sessions[0].endedAt, shortTimer.endedAt);
+    assert.equal(state.activities[0].minutes, 908 / 60);
+    assert.equal(state.activities[0].startedAt, shortTimer.startedAt);
+    assert.equal(state.activities[0].endedAt, shortTimer.endedAt);
+  }
 });

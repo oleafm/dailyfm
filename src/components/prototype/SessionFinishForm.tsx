@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Pencil, RotateCcw, Plus } from "lucide-react";
 import { ActiveTimer, Area, Project, Task } from "@/lib/prototype/types";
-import { displayTime, parseFocusedDuration, recordedSessionSeconds, SessionDetails } from "@/lib/prototype/sessions";
+import { displayTime, parseFocusedDuration, SessionDetails } from "@/lib/prototype/sessions";
 import { clock } from "./TimerCard";
 import AreaToggle from "./AreaToggle";
 import { projectArea, activeProjectsInArea, projectCategories } from "@/lib/prototype/projects";
@@ -61,7 +61,7 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
     event.preventDefault();
     const duration = pomodoroLogs ? selectedFocusSeconds : parseFocusedDuration(durationText);
     if (pomodoroLogs && (!selectedLogs.length || pomodoroLogs.some(log => selectedLogs.includes(log.id) && (parseFocusedDuration(logDurations[log.id]) === null || parseFocusedDuration(logDurations[log.id])! > log.durationSeconds)))) { setError("Select focus logs and use hh:mm:ss within each log’s recorded duration."); return; }
-    if (duration === null || duration > recordedSessionSeconds(timer)) { setEditingTime(true);setError("Use hh:mm:ss between 00:00:01 and the recorded session length.");return; }
+    if (duration === null) { setEditingTime(true);setError("Use hh:mm:ss with a duration of at least 00:00:01.");return; }
     if (!title.trim()) { setError("Give this session a short name.");return; }
     if (projectId === "__new" && !projectName.trim()) { setError("Give the new project a name.");return; }
     setError("");
@@ -76,7 +76,8 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
       <span className="session-date">{new Date(timer.startedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
       {pomodoroLogs ? <strong>{clock(selectedFocusSeconds)}</strong> : editingTime ? <input ref={timeInput} className="session-duration-input" aria-label="Focused duration" value={durationText} onChange={(event) => {setDurationText(event.target.value);setError("");}} placeholder="hh:mm:ss" autoComplete="off" spellCheck={false} /> : <strong>{durationText}</strong>}
       <span>{displayTime(timer.startedAt)}{timer.endedAt ? ` — ${displayTime(timer.endedAt)}` : ""}</span>
-      <p className="form-hint">{pomodoroLogs ? "Selected focus time. Breaks and pauses are excluded." : editingTime ? "Edit focused time · hh:mm:ss" : "Focused time excludes pauses."}</p>
+      <p className="form-hint">{pomodoroLogs ? "Selected focus time. Breaks and pauses are excluded." : editingTime ? "Edit focused time · hh:mm:ss. You can include time missed before starting the timer." : "Focused time excludes pauses."}</p>
+      {!pomodoroLogs && parseFocusedDuration(durationText) !== null && parseFocusedDuration(durationText) !== Math.max(1, seconds) && <p className="form-hint">Timer measured {clock(Math.max(1, seconds))}. Your edited time will be saved; the start and finish times above stay as recorded.</p>}
       {confirmReset && <div className="session-reset-confirm" role="group" aria-label="Confirm timer reset"><p>Reset this session? No time will be saved.</p><div><button className="secondary-button" type="button" onClick={onReset}>Reset</button><button className="text-button" type="button" onClick={() => setConfirmReset(false)}>Keep session</button></div></div>}
     </div>
     {pomodoroLogs && <fieldset className="pomodoro-log-picker"><legend>Choose focus logs to save</legend>
