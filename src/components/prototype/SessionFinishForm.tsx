@@ -55,7 +55,24 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
       <button type="button" className="text-button session-new-project" onClick={() => {setProjectId(projectId === "__new" ? "" : "__new");setTaskId("");}}>{projectId !== "__new" && <Plus size={14} />}{projectId === "__new" ? "Cancel new project" : "Create new project"}</button>
       {projectId === "__new" && <label>New project name<input name="projectName" maxLength={80} value={projectName} onChange={(event) => setProjectName(event.target.value)} /></label>}
     </div>
-    <label>What did you focus on?<input required value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} /></label>
+    {area === "do" && hasProject && <div className="session-project-field session-task-field">
+      <label>Task <span className="optional">optional</span><select aria-label="Task" value={selectedTaskId} onChange={(event) => {
+        setTaskId(event.target.value);
+        const task = projectTasks.find(task => task.id === event.target.value);
+        if (task) { setTitle(task.title); setCategory(task.category); }
+      }}>
+        <option value="">No task</option>
+        {taskId === "__new" && <option value="__new">New task from this session</option>}
+        {projectTasks.map(task => <option key={task.id} value={task.id}>{task.title}</option>)}
+      </select></label>
+      {!projectTasks.length && projectId !== "__new" && <p className="form-hint">No open tasks in this project yet. You can create one below.</p>}
+      <button type="button" className="text-button session-new-task" onClick={() => {
+        setTaskId(taskId === "__new" ? "" : "__new");
+        if (taskId !== "__new" && title === "Focus session") setTitle("");
+      }}>{taskId !== "__new" && <Plus size={14} />}{taskId === "__new" ? "Cancel new task" : "Create new task"}</button>
+    </div>}
+    <label>{selectedTaskId === "__new" ? "New task name" : "What did you focus on?"}<input required value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} /></label>
+    {selectedTaskId === "__new" && <p className="form-hint">The task will be created in the selected project when you save, with this time linked to it.</p>}
   </>;
   return <form className="form session-finish-form" onSubmit={(event) => {
     event.preventDefault();
@@ -91,10 +108,6 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
     <details className="session-extra-details" open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
       <summary>Add details <span className="optional">optional</span></summary>
       <div className="session-extra-content">
-        {area === "do" && hasProject && <label>Task <span className="optional">optional</span><select aria-label="Task" value={selectedTaskId} onChange={(event) => {
-          setTaskId(event.target.value);const task=projectTasks.find((task) => task.id === event.target.value);if(task){setTitle(task.title);setCategory(task.category);}
-        }}><option value="">No task</option>{taskId === "__new" && <option value="__new">New task from this session</option>}{projectTasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select></label>}
-        {area === "do" && hasProject && <button type="button" className="text-button" onClick={() => setTaskId(taskId === "__new" ? "" : "__new")}>{taskId === "__new" ? "Cancel new task" : "Create a task from this session"}</button>}
         <label>A note<textarea aria-label="Session note" rows={2} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Anything you’d like to remember?" /></label>
 
       </div>
