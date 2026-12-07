@@ -3421,51 +3421,21 @@ h1 em {
   .floating-timer, .floating-timer.is-visible { animation: none; transition: none; }
 }
 
-/* Focus can start from any view without changing the current page. */
-.sidebar-focus {
-  display: flex;
-  height: var(--compact-timer-height);
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin: 24px 0 12px;
-  padding: 0 14px;
-  background: var(--ink);
-  color: #fff;
-  border-radius: 999px;
-  text-align: left;
-  font-size: 12px;
-  font-weight: 600;
-}
-.sidebar-focus:hover { background: #303030; }
-.sidebar-focus-play {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--ink);
-  flex-shrink: 0;
-}
-.mobile-focus-shortcut { display: none; }
-@media (max-width: 760px) {
-  .sidebar-focus { display: none; }
-  .mobile-focus-shortcut {
-    display: grid;
-    place-items: center;
-    position: fixed;
-    right: 20px;
-    bottom: calc(90px + env(safe-area-inset-bottom));
-    width: 52px;
-    height: 52px;
-    z-index: 60;
-    border-radius: 50%;
-    background: var(--ink);
-    color: #fff;
-    box-shadow: 0 5px 24px #00000020;
-  }
-  .mobile-focus-shortcut:hover { background: #303030; }
+/* Move the existing focus shortcut into the header without changing its action. */
+.header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.header-focus, .header-actions .quick-log { height: 40px; padding: 0 14px; }
+.header-focus { display: flex; align-items: center; gap: 8px; border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.header-focus:hover { background: #303030; }
+.header-focus-play { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--ink); flex-shrink: 0; }
+.sidebar-clock { width: 100%; padding: 24px 0 18px; }
+.sidebar-clock .home-flip-clock { --flip-width: 30px; --flip-height: 44px; --flip-size: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.sidebar-clock .home-flip-time { gap: 6px; }
+.sidebar-clock .home-flip-pair { gap: 3px; }
+.sidebar-clock .home-flip-colon { font-size: 22px; }
+@media (max-width: 1000px) {
+  .header-focus-label { display: none; }
+  .header-actions { gap: 8px; }
+  .header-focus, .header-actions .quick-log { width: 37px; height: 37px; padding: 0; justify-content: center; border-radius: 50%; }
 }
 
 .account-screen { min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px; }
@@ -3693,7 +3663,7 @@ h1 em {
 .drawer-header h2 { font-size: 22px; letter-spacing: -.6px; }
 .drawer-header .eyebrow { margin-bottom: 6px; }
 .drawer-content { padding: 20px 24px 28px; }
-.profile-summary { display: flex; align-items: center; gap: 16px; }
+.profile-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .profile-summary > div { min-width: 0; overflow-wrap: anywhere; }
 .profile-summary h3 { font-size: 20px; }
 .profile-summary p { margin-top: 4px; }
@@ -3701,8 +3671,13 @@ h1 em {
 .profile-section { border-top: 1px solid #eee; margin-top: 18px; padding-top: 16px; }
 .profile-section h3 { font-size: 16px; margin-bottom: 12px; }
 .profile-section .form { margin-top: 0; gap: 12px; }
-.profile-section .profile-photo-form { margin-top: 16px; }
-.profile-photo-form input { display: block; margin-top: 6px; max-width: 100%; }
+.profile-photo-control { flex-shrink: 0; }
+.profile-photo-picker { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; font-size: 10px; color: var(--secondary); }
+.profile-photo-picker:focus-within { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+.profile-photo-picker:has(input:disabled) { opacity: .5; cursor: wait; }
+.profile-actions.profile-security-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom: 16px; }
+.profile-security-actions button { min-width: 0; padding: 12px 8px; }
+.profile-security-actions + .form-hint { margin-bottom: 16px; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .task-panel-actions { display: flex; align-items: end; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
 .task-panel-actions button { min-height: 36px; padding: 8px 12px; font-size: 11px; }
@@ -4187,3 +4162,8 @@ h1 em {
 }
 
 .weekly-observations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+@media (max-width: 760px) {
+  .topbar { gap: 6px; }
+  .topbar .area-switch button { padding: 8px 9px; gap: 5px; }
+  .header-actions { gap: 6px; }
+}

@@ -146,13 +146,30 @@ export default function ProfileDrawer({
   return (
     <Modal presentation="drawer" title="Your profile" eyebrow="YOUR SPACE" onClose={() => { if (!busy) onClose(); }}>
       <div className="profile-summary">
-        <span className="avatar profile-photo"><AvatarContent name={name} photo={photo} /></span>
         <div>
           <h3>{name}</h3>
           <p className="muted">{account.email}</p>
           {validJoinedDate && <p className="muted"><time dateTime={account.created_at} title={joined.toLocaleDateString()}>{joinedText}</time></p>}
         </div>
+        <div className="profile-photo-control">
+          <label className="profile-photo-picker">
+            <span className="avatar profile-photo"><AvatarContent name={name} photo={photo} /></span>
+            <span>{busy === "photo" ? "Uploading…" : "Change photo"}</span>
+            <input className="sr-only" aria-label="Change profile photo" type="file" accept={photoTypes.join(",")} disabled={!!busy} aria-describedby="profile-photo-hint" onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (!file) return;
+              void run("photo", async () => {
+                await onPhotoUpload(file);
+                setPhotoNotice({ text: "Profile photo saved." });
+              });
+            }} />
+          </label>
+          <span className="sr-only" id="profile-photo-hint">JPG, PNG, or WebP up to 5 MB.</span>
+
+        </div>
       </div>
+      {photoNotice && <p role={photoNotice.error ? "alert" : "status"} className={photoNotice.error ? "account-error" : "form-hint"}>{photoNotice.text}</p>}
       <section className="profile-section">
         <h3>Personal details</h3>
         <form className="form" onSubmit={(event) => {
@@ -171,24 +188,19 @@ export default function ProfileDrawer({
             {saveStatus === "saved" ? "Name saved." : saveStatus === "error" ? "Name hasn’t saved yet. Retry from the workspace." : "Saving name…"}
           </p>}
         </form>
-        <div className="form profile-photo-form">
-          <label>Profile photo (optional)
-            <input type="file" accept={photoTypes.join(",")} disabled={!!busy} aria-describedby="profile-photo-hint" onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              event.currentTarget.value = "";
-              if (!file) return;
-              void run("photo", async () => {
-                await onPhotoUpload(file);
-                setPhotoNotice({ text: "Profile photo saved." });
-              });
-            }} />
-          </label>
-          <p className="form-hint" id="profile-photo-hint">{busy === "photo" ? "Uploading photo…" : "JPG, PNG, or WebP up to 5 MB."}</p>
-          {photoNotice && <p role={photoNotice.error ? "alert" : "status"} className={photoNotice.error ? "account-error" : "form-hint"}>{photoNotice.text}</p>}
-        </div>
+
       </section>
       <section className="profile-section">
         <h3>Security</h3>
+        <div className="profile-actions profile-security-actions">
+          <button className="secondary-button" disabled={!!busy} aria-expanded={editingPassword} onClick={() => {
+            setNotice(undefined); setNeedsCode(false); setEditingPassword(!editingPassword);
+          }}>Change password</button>
+          <button className="secondary-button" disabled={!canSignOut || !!busy} onClick={signOut}>
+            {busy === "signout" ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
+        {!canSignOut && <p className="form-hint">Finish or discard your timer and wait for your changes to save before signing out.</p>}
         {editingPassword ? (
           <form className="form" onSubmit={changePassword}>
             <label>Current password<input name="currentPassword" type="password" autoComplete="current-password" required /></label>
@@ -204,18 +216,10 @@ export default function ProfileDrawer({
               }}>Cancel</button>
             </div>
           </form>
-        ) : <button className="secondary-button" disabled={!!busy} onClick={() => {
-          setNotice(undefined);
-          setEditingPassword(true);
-        }}>Change password</button>}
+        ) : null}
       </section>
       {notice && <p role={notice.error ? "alert" : "status"} className={notice.error ? "account-error" : "form-hint"}>{notice.text}</p>}
-      <section className="profile-section">
-        <button className="secondary-button" disabled={!canSignOut || !!busy} onClick={signOut}>
-          {busy === "signout" ? "Signing out…" : "Sign out"}
-        </button>
-        {!canSignOut && <p className="form-hint">Finish or discard your timer and wait for your changes to save before signing out.</p>}
-      </section>
+
     </Modal>
   );
 }

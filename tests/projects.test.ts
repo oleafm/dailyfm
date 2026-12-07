@@ -40,3 +40,27 @@ it("edits project session notes and their mirror without changing duration or at
  assert.equal(editProjectSessionNote(state,"reading","log","x".repeat(1001)),state);
  assert.throws(()=>finishSession(state,timer,300,{title:"Task",area:"be",category:"Reading",projectId:"reading",createTask:true,note:""},()=>"bad"),/not tasks/);
 });
+
+import { jumpBackInProjects, parseProjectRecency, projectSignatures } from "../src/lib/prototype/project-recency";
+it("Jump back in sorts by recent interactions before limiting to four active projects in the area",()=>{
+ const state=emptyAccount({id:"owner",user_metadata:{}});state.projects=[...Array.from({length:6},(_,i)=>project(`p${i}`,"do")),project("life","be"),{...project("completed","do"),completedAt:"2026-12-01"}];
+ const order=jumpBackInProjects(state,"do",{p4:40,p5:50,p3:30,p2:20,life:100,completed:200});
+ assert.deepEqual(order.map(p=>p.id),["p5","p4","p3","p2"]);assert.equal(state.projects[0].id,"p0");assert.deepEqual(jumpBackInProjects(state,"be",{life:100}).map(p=>p.id),["life"]);
+});
+it("uses real activity and session history as a fallback but ignores seed samples",()=>{
+ const state=emptyAccount({id:"owner",user_metadata:{}});state.projects=[project("p0"),project("p1"),project("p2")];
+ state.tasks=[{id:"t",title:"Task",area:"do",category:"Work",completed:false,projectId:"p1"}];
+ state.activities=[{id:"sample",title:"Sample",area:"do",category:"Work",kind:"session",source:"sample",minutes:999,date:"2026-12-02",projectId:"p0"}];
+ state.sessions=[{id:"history-sample",projectId:"p0",startedAt:"2026-12-02T12:00:00Z",date:"2026-12-02",durationSeconds:999,note:""},{id:"real",taskId:"t",startedAt:"2026-12-01T12:00:00Z",date:"2026-12-01",durationSeconds:60,note:""}];
+ assert.deepEqual(jumpBackInProjects(state,"do",{}).map(p=>p.id),["p1","p0","p2"]);
+ assert.equal(jumpBackInProjects(state,"do",{p2:Date.parse("2026-12-03")})[0].id,"p2");
+});
+it("detects edits to project content but not unrelated account changes or list reordering",()=>{
+ const state=emptyAccount({id:"owner",user_metadata:{}});state.projects=[project("p")];state.tasks=[{id:"t",title:"Task",area:"do",category:"Work",completed:false,projectId:"p"}];
+ const initial=projectSignatures(state);state.user.name="New name";assert.deepEqual(projectSignatures(state),initial);state.tasks[0].completed=true;assert.notEqual(projectSignatures(state).p,initial.p);
+ const changed=projectSignatures(state);state.projects[0].description="Updated";assert.notEqual(projectSignatures(state).p,changed.p);
+});
+it("recency storage tolerates missing, corrupt, or invalid values",()=>{
+ for(const raw of [null,"invalid","[]",'"string"'])assert.deepEqual(parseProjectRecency(raw),{});
+ assert.deepEqual(parseProjectRecency('{"p":123,"bad":"456","negative":-1}'),{p:123});
+});

@@ -1,5 +1,7 @@
 "use client";
 import HomeFlipClock from "./HomeFlipClock";
+import { useProjectRecency } from "./useProjectRecency";
+import { jumpBackInProjects } from "@/lib/prototype/project-recency";
 import WeeklyInsights, { WeeklyPreview } from "./WeeklyInsights";
 import { InsightScope } from "@/lib/prototype/weekly-report";
 import { useEffect, useRef, useState } from "react";
@@ -46,7 +48,7 @@ import {
 
 import ActivityGrid from "./ActivityGrid";
 import { ActivityFilters, activityFilterOptions, filterActivityHistory } from "@/lib/prototype/activity-filters";
-import { projectArea, activeProjectsInArea, setProjectCompleted, editProjectSessionNote } from "@/lib/prototype/projects";
+import { projectArea, setProjectCompleted, editProjectSessionNote } from "@/lib/prototype/projects";
 import TasksView from "./TasksView";
 import { changeTaskStatus, editTaskSession, taskStatus } from "@/lib/prototype/tasks";
 import QuoteCard from "./QuoteCard";
@@ -134,6 +136,9 @@ function Workspace({
       initialProject,
     );
   const [selectedTask, setSelectedTask] = useState<string | null>(initialTask);
+  const { recency, recordOpen } = useProjectRecency(state, account?.id || "demo", dataReady);
+  const visitedProject = view === "projects" ? selectedProject || state.tasks.find(task => task.id === selectedTask)?.projectId : undefined;
+  useEffect(() => { if (ready && visitedProject) recordOpen(visitedProject); }, [ready, visitedProject, recordOpen]);
   const [dialog, setDialog] = useState<Dialog | null>(null),
     [toast, setToast] = useState("");
   const [timer, setTimer] = useState<ActiveTimer | null>(null),
@@ -524,7 +529,7 @@ function Workspace({
         </nav>
         <div className="sidebar-projects">
           <div className="nav-caption">
-            YOUR PROJECTS
+            JUMP BACK IN
             <button
               className="icon-button"
               aria-label="Create project"
@@ -533,7 +538,7 @@ function Workspace({
               <Plus size={14} />
             </button>
           </div>
-          {activeProjectsInArea(state.projects, area).slice(0, 4).map((p) => (
+          {jumpBackInProjects(state, area, recency).map((p) => (
             <button
               key={p.id}
               onClick={() => navigate("projects", p.id)}
@@ -549,16 +554,7 @@ function Workspace({
           ))}
         </div>
         <div className="sidebar-bottom">
-          {!timer && (
-            <button
-              className="sidebar-focus"
-              onClick={() => startTimer()}
-              aria-label="Start new focus"
-            >
-              <span className="sidebar-focus-play"><Play size={16} fill="currentColor" /></span>
-              <span>Start new focus</span>
-            </button>
-          )}
+          <div className="sidebar-clock" aria-label="Current time"><HomeFlipClock /></div>
           <button
             className="profile"
             onClick={() => setDialog({ type: account ? "account" : "about" })}
@@ -617,6 +613,11 @@ function Workspace({
               Be<span>be here for life</span>
             </button>
           </div>}
+          <div className="header-actions">
+            {!timer && <button className="header-focus" onClick={() => startTimer()} aria-label="Start new focus">
+              <span className="header-focus-play"><Play size={14} fill="currentColor" /></span>
+              <span className="header-focus-label">Start new focus</span>
+            </button>}
           <button
             className="quick-log"
             aria-label="Log an activity"
@@ -625,6 +626,7 @@ function Workspace({
             <Plus size={16} />
             <span>Log a little something</span>
           </button>
+          </div>
           {account && <button
             className="mobile-account-button avatar"
             aria-label="Your account"
@@ -677,9 +679,6 @@ function Workspace({
                       ? "You don’t have to do it all. Just something that matters."
                       : (<><strong>{String(todays.length).padStart(2, "0")}</strong>{" "}meaningful moments today</>)}
                   </p>
-                </div>
-                <div className="today-note">
-                  <HomeFlipClock />
                 </div>
               </div>
               <div className="dashboard-grid">
@@ -815,15 +814,6 @@ function Workspace({
           </button>
         ))}
       </nav>
-      {!timer && (
-        <button
-          className="mobile-focus-shortcut"
-          aria-label="Start focus"
-          onClick={() => startTimer()}
-        >
-          <Play size={20} fill="currentColor" />
-        </button>
-      )}
       {timer && (
         <div
           className={`floating-timer ${floatingVisible ? "is-visible" : ""}`}

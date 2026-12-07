@@ -34,6 +34,18 @@ Other possible later improvements: a private journal export, optional reminders,
 
 ## Navigation and quote placement
 
-Memories is hidden from navigation for now; stored memories are retained. Today’s invitation is replaced by the perspective quote previously on Projects. Weekly Notes keeps its quote. Both use a shared black card with a small inline SVG planet illustration, replacing the raster artwork. The sidebar timer shortcut reads “Start new focus”.
+Memories is hidden from navigation for now; stored memories are retained. Today’s invitation is replaced by the perspective quote previously on Projects. Weekly Notes keeps its quote. Both use a shared black card with a small inline SVG planet illustration, replacing the raster artwork. The header timer shortcut reads “Start new focus”.
 
 Visual style: Reflect icons use black and white, including mood/energy previews and selected form choices. Keep the established app palette; new colors require user approval.
+
+## Header focus shortcut and sidebar clock
+
+The Start new focus shortcut sits in the header beside Log a little something, with matching button heights. Narrow screens use labeled icon buttons. It calls the same start action and hides while a timer exists; the main timer, running-session controls, and finish flow are unchanged. The compact flip clock sits above the sidebar profile instead of in Today’s introduction. The former clock area is left empty pending the daily garden design.
+
+## Jump back in and profile layout
+
+Jump back in shows up to four active projects in the current Do/Be area, ranked by most recent opening or content update. Browser-local, account-scoped recency survives reloads; real activity/session timestamps supply the initial order, with stable project order when there is no history. Completed/deleted projects are excluded. This is recency, not opening frequency, and opening history is not synchronized across devices.
+
+The profile drawer places the clickable photo control at the top right beside the name, email and join date. Change password and Sign out share a row in Security; password editing expands below. Existing upload limits and the unsaved-changes/running-timer sign-out guards remain in place.
+
+The daily garden and 5/5 bloom celebration are on pause. The static concept sketch is not integrated into the app, and this release adds no garden progress tracking or celebration behavior.
