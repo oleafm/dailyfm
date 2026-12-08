@@ -85,7 +85,7 @@ export function Modal({
             <h2 id={titleId}>{title}</h2>
           </div>
           <button
-            className="icon-button"
+            className="icon-button inline-flex items-center justify-center size-8 rounded-[50%] p-0 text-[#777]"
             aria-label="Close dialog"
             onClick={onClose}
           >
@@ -109,13 +109,13 @@ export function SectionHeading({
   onAction?: () => void;
 }) {
   return (
-    <div className="section-heading">
+    <div className="section-heading flex items-center justify-between gap-3 mb-3">
       <div>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h2>{title}</h2>
       </div>
       {action && (
-        <button className="text-button" onClick={onAction}>
+        <button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]" onClick={onAction}>
           {action}
           <ArrowUpRight size={15} />
         </button>

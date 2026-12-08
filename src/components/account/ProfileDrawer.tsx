@@ -148,8 +148,8 @@ export default function ProfileDrawer({
       <div className="profile-summary">
         <div>
           <h3>{name}</h3>
-          <p className="muted">{account.email}</p>
-          {validJoinedDate && <p className="muted"><time dateTime={account.created_at} title={joined.toLocaleDateString()}>{joinedText}</time></p>}
+          <p className="muted text-[12px] text-[#808080] leading-[1.8]">{account.email}</p>
+          {validJoinedDate && <p className="muted text-[12px] text-[#808080] leading-[1.8]"><time dateTime={account.created_at} title={joined.toLocaleDateString()}>{joinedText}</time></p>}
         </div>
         <div className="profile-photo-control">
           <label className="profile-photo-picker">
@@ -172,7 +172,7 @@ export default function ProfileDrawer({
       {photoNotice && <p role={photoNotice.error ? "alert" : "status"} className={photoNotice.error ? "account-error" : "form-hint"}>{photoNotice.text}</p>}
       <section className="profile-section">
         <h3>Personal details</h3>
-        <form className="form" onSubmit={(event) => {
+        <form className="form flex flex-col gap-[22px]" onSubmit={(event) => {
           event.preventDefault();
           if (!draftName.trim()) return;
           onNameChange(draftName.trim());
@@ -183,7 +183,7 @@ export default function ProfileDrawer({
             setDraftName(event.currentTarget.value);
             setNameSubmitted(false);
           }} required maxLength={80} autoComplete="name" /></label>
-          <button className="primary-button" disabled={!!busy || !draftName.trim() || draftName.trim() === name}>Save name</button>
+          <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" disabled={!!busy || !draftName.trim() || draftName.trim() === name}>Save name</button>
           {nameSubmitted && <p className="form-hint" role="status">
             {saveStatus === "saved" ? "Name saved." : saveStatus === "error" ? "Name hasn’t saved yet. Retry from the workspace." : "Saving name…"}
           </p>}
@@ -193,23 +193,23 @@ export default function ProfileDrawer({
       <section className="profile-section">
         <h3>Security</h3>
         <div className="profile-actions profile-security-actions">
-          <button className="secondary-button" disabled={!!busy} aria-expanded={editingPassword} onClick={() => {
+          <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" disabled={!!busy} aria-expanded={editingPassword} onClick={() => {
             setNotice(undefined); setNeedsCode(false); setEditingPassword(!editingPassword);
           }}>Change password</button>
-          <button className="secondary-button" disabled={!canSignOut || !!busy} onClick={signOut}>
+          <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" disabled={!canSignOut || !!busy} onClick={signOut}>
             {busy === "signout" ? "Signing out…" : "Sign out"}
           </button>
         </div>
         {!canSignOut && <p className="form-hint">Finish or discard your timer and wait for your changes to save before signing out.</p>}
         {editingPassword ? (
-          <form className="form" onSubmit={changePassword}>
+          <form className="form flex flex-col gap-[22px]" onSubmit={changePassword}>
             <label>Current password<input name="currentPassword" type="password" autoComplete="current-password" required /></label>
             <label>New password<input name="password" type="password" autoComplete="new-password" minLength={8} required /></label>
             <label>Confirm new password<input name="confirmation" type="password" autoComplete="new-password" minLength={8} required /></label>
             {needsCode && <label>Email verification code<input name="code" autoComplete="one-time-code" inputMode="numeric" required /></label>}
             <div className="profile-actions">
-              <button className="primary-button" disabled={!!busy}>{busy === "password" ? "Updating…" : "Update password"}</button>
-              <button className="secondary-button" type="button" disabled={!!busy} onClick={() => {
+              <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" disabled={!!busy}>{busy === "password" ? "Updating…" : "Update password"}</button>
+              <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" type="button" disabled={!!busy} onClick={() => {
                 setEditingPassword(false);
                 setNeedsCode(false);
                 setNotice(undefined);

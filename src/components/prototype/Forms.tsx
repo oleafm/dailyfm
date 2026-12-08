@@ -39,7 +39,7 @@ export function TaskForm({
     [projectId, setProjectId] = useState(initialProject || "");
   return (
     <form
-      className="form"
+      className="form flex flex-col gap-[22px]"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -59,7 +59,7 @@ export function TaskForm({
         });
       }}
     >
-      <p className="muted">
+      <p className="muted text-[12px] text-[#808080] leading-[1.8]">
         Something small enough to begin. You can make time for it later.
       </p>
       <label>
@@ -94,7 +94,7 @@ export function TaskForm({
         </select>
       </label>
       {area === "be" && <label>Category<select name="category">{categories.map((category) => <option key={category}>{category}</option>)}</select></label>}
-      <button className="primary-button" type="submit">
+      <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" type="submit">
         Make a little plan <ArrowRight size={16} />
       </button>
     </form>
@@ -116,7 +116,7 @@ export function ActivityForm({
   );
   return (
     <form
-      className="form"
+      className="form flex flex-col gap-[22px]"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -206,7 +206,7 @@ export function ActivityForm({
           placeholder="Took the long way home."
         />
       </label>
-      <button className="primary-button" type="submit">
+      <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" type="submit">
         Log an activity <ArrowRight size={16} />
       </button>
     </form>
@@ -223,7 +223,7 @@ export function ProjectForm({
   const [category, setCategory] = useState(projectCategories(initialArea)[0]);
   return (
     <form
-      className="form"
+      className="form flex flex-col gap-[22px]"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -237,7 +237,7 @@ export function ProjectForm({
         });
       }}
     >
-      <p className="muted">
+      <p className="muted text-[12px] text-[#808080] leading-[1.8]">
         A place for something you want to bring into the world.
       </p>
       <div className="modal-area-field"><span>Area</span><AreaToggle label="Project area" value={area} onChange={next => { setArea(next); setCategory(projectCategories(next)[0]); }} /></div>
@@ -260,7 +260,7 @@ export function ProjectForm({
           placeholder="It doesn’t need a perfect plan."
         />
       </label>
-      <button className="primary-button">
+      <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold">
         Create a space <ArrowRight size={16} />
       </button>
     </form>
@@ -273,7 +273,7 @@ export function ChallengeForm({
 }) {
   return (
     <form
-      className="form"
+      className="form flex flex-col gap-[22px]"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -324,7 +324,7 @@ export function ChallengeForm({
           defaultValue="3"
         />
       </label>
-      <button className="primary-button">
+      <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold">
         Set an intention <ArrowRight size={16} />
       </button>
     </form>
@@ -339,7 +339,7 @@ export function CompletionForm({
 }) {
   return (
     <form
-      className="form"
+      className="form flex flex-col gap-[22px]"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -356,7 +356,7 @@ export function CompletionForm({
         });
       }}
     >
-      <p className="muted">{challenge.title} Keep a note of the experience.</p>
+      <p className="muted text-[12px] text-[#808080] leading-[1.8]">{challenge.title} Keep a note of the experience.</p>
       <label>
         Give this memory a name
         <input
@@ -401,7 +401,7 @@ export function CompletionForm({
           <option>Absolutely not</option>
         </select>
       </label>
-      <button className="primary-button">
+      <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold">
         Keep the memory <ArrowRight size={16} />
       </button>
     </form>

@@ -36,7 +36,7 @@ export default function SproutCelebration({ kind, message, onClose }: {
         </svg>
       </div>
       <div className="sprout-celebration-copy"><span className="sprout-celebration-label">A LITTLE, EVERY DAY</span><p>{message ?? messages[kind]}</p></div>
-      <button className="icon-button" aria-label="Dismiss celebration" onClick={onClose}><X size={15} /></button>
+      <button className="icon-button inline-flex items-center justify-center size-8 rounded-[50%] p-0 text-[#777]" aria-label="Dismiss celebration" onClick={onClose}><X size={15} /></button>
     </div>
   );
 }

@@ -473,13 +473,13 @@ function Workspace({
         <h1>{saveStatus === "conflict" ? "Let’s keep your changes safe." : "Opening your space…"}</h1>
         {saveError && <p role="alert" className="account-error">{saveError}</p>}
         {saveStatus === "conflict" ? <>
-          <p className="muted">Download your unsaved changes for recovery. Loading the account version replaces the unsaved changes in this browser.</p>
-          <button className="secondary-button" onClick={() => {
+          <p className="muted text-[12px] text-[#808080] leading-[1.8]">Download your unsaved changes for recovery. Loading the account version replaces the unsaved changes in this browser.</p>
+          <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => {
             const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
             const link = document.createElement("a"); link.href = url; link.download = "to-daily-unsaved.json"; link.click(); URL.revokeObjectURL(url);
           }}>Download my changes</button>
-          <button className="primary-button" onClick={() => void loadCloud()}>Load account version</button>
-        </> : saveStatus === "error" && <button className="primary-button" onClick={retry}>Retry connection</button>}
+          <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => void loadCloud()}>Load account version</button>
+        </> : saveStatus === "error" && <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={retry}>Retry connection</button>}
       </section></main>
     );
   if (!ready)
@@ -506,7 +506,7 @@ function Workspace({
           </span>
         </button>
         <button
-          className="mobile-menu-close icon-button"
+          className="mobile-menu-close icon-button inline-flex items-center justify-center size-8 rounded-[50%] p-0 text-[#777]"
           aria-label="Close navigation"
           onClick={() => setMobileMenu(false)}
         >
@@ -531,7 +531,7 @@ function Workspace({
           <div className="nav-caption">
             JUMP BACK IN
             <button
-              className="icon-button"
+              className="icon-button inline-flex items-center justify-center size-8 rounded-[50%] p-0 text-[#777]"
               aria-label="Create project"
               onClick={() => setDialog({ type: "project" })}
             >
@@ -579,7 +579,7 @@ function Workspace({
         <header ref={headerRef} className="topbar">
           <div className="topbar-left">
             <button
-              className="mobile-menu-button icon-button"
+              className="mobile-menu-button icon-button inline-flex items-center justify-center size-8 rounded-[50%] p-0 text-[#777]"
               aria-label="Open navigation"
               onClick={() => setMobileMenu(true)}
             >
@@ -638,7 +638,7 @@ function Workspace({
             {account ? <>
               <span className="live-dot" />
               <span>Not saved to your account. Keep this tab open.</span>
-              {saveStatus === "error" && <button className="text-button" onClick={retry}>Retry save</button>}
+              {saveStatus === "error" && <button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]" onClick={retry}>Retry save</button>}
               {saveError && <span>{saveError}</span>}
             </> : <span>{saveError || "Changes could not be saved. Keep this tab open."}</span>}
           </div>}
@@ -727,7 +727,7 @@ function Workspace({
                       setDialog({ type: "activity", category })
                     }
                   />
-                  <section className="card today-story">
+                  <section className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px] today-story">
                     <SectionHeading
                       eyebrow="YOU SHOWED UP TODAY"
                       title="Here’s what happened."
@@ -739,7 +739,7 @@ function Workspace({
                       onOpenTask={openTask}
                     />
                     <button
-                      className="text-button story-add"
+                      className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333] story-add"
                       onClick={() => setDialog({ type: "activity" })}
                     >
                       <Plus size={15} />
@@ -837,7 +837,7 @@ function Workspace({
             <strong aria-label={timer.mode !== "stopwatch" ? "Time remaining" : "Time elapsed"}>{clock(displayedSeconds)}</strong>
           </button>
           {!timer.countdownCompleted && <button
-            className="icon-button"
+            className="icon-button inline-flex items-center justify-center size-8 rounded-[50%] p-0 text-[#777]"
             aria-label={timer.runningSince ? "Pause session" : "Resume session"}
             onClick={() =>
               timer.runningSince ? pauseTimer() : startTimer(timer.taskId)
@@ -845,7 +845,7 @@ function Workspace({
           >
             {timer.runningSince ? <Pause size={16} /> : <Play size={16} />}
           </button>}
-          <button className="text-button" onClick={stopTimer}>
+          <button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]" onClick={stopTimer}>
             {timer.countdownCompleted ? "Review" : "Finish"}
           </button>
         </div>
@@ -870,7 +870,7 @@ function Workspace({
         )}
       </div>
       {selectedTask && <Modal presentation="drawer" title="Task details" onClose={closeTask}>
-        {account && saveStatus === "error" && <div className="account-save-status has-error" role="alert">Changes aren’t saved to your account yet. Keep this tab open and retry.<button className="text-button" onClick={retry}>Retry save</button></div>}
+        {account && saveStatus === "error" && <div className="account-save-status has-error" role="alert">Changes aren’t saved to your account yet. Keep this tab open and retry.<button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]" onClick={retry}>Retry save</button></div>}
         <TasksView state={state} selected={selectedTask} timer={timer} seconds={seconds}
           onPause={pauseTimer} onFinish={stopTimer} onToggle={toggleTask} onStatus={setTaskStatus} onFocus={(id) => startTimer(id)} onEdit={editTask} onArchive={archiveTask}
           onSession={(id, taskId, note) => setState((current) => editTaskSession(current, id, taskId, note))} />
@@ -1089,7 +1089,7 @@ function Workspace({
               <span>Current rhythm</span>
               <b>{streak(momentumActivities)} days showing up</b>
             </div>
-            <p className="muted">
+            <p className="muted text-[12px] text-[#808080] leading-[1.8]">
               This prototype combines recent active days (up to 55 points) and
               activity frequency (up to 45). It isn’t a productivity score, a
               health assessment, or a measure of how well you’re living.
@@ -1127,10 +1127,10 @@ function Workspace({
               <strong>Be</strong> is for experiences that make you feel like
               you.
             </p>
-            {account && <p className="muted">
+            {account && <p className="muted text-[12px] text-[#808080] leading-[1.8]">
               Your tasks, completed sessions, and check-ins are saved to your private account. Changes save automatically.
             </p>}
-            <button className="primary-button" onClick={close}>
+            <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={close}>
               A little, every day.
               <ArrowRight size={16} />
             </button>

@@ -73,16 +73,16 @@ export default function ActivityGrid({
   const nextMonth = monthLabels.findIndex((label, index) => index > 0 && label);
   if (nextMonth > 0 && nextMonth * (layout.width + geometry.gap) / columns < 18) monthLabels[0] = "";
   return (
-    <section className="card activity-card" aria-label="Your activity history">
+    <section className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px] activity-card" aria-label="Your activity history">
       <div className="activity-history-heading">
         <div className="activity-history-intro">
-          <div className="section-heading">
-            <div className="with-icon">
+          <div className="section-heading flex items-center justify-between gap-3 mb-3">
+            <div className="with-icon flex items-center gap-[9px]">
               <span className="small-icon"><Sprout size={18} /></span>
               <h2>Your days.</h2>
             </div>
           </div>
-          <p className="muted grid-description">Small things. Seen over time.</p>
+          <p className="muted text-[12px] text-[#808080] leading-[1.8] grid-description">Small things. Seen over time.</p>
         </div>
         <div className="activity-history-filters">
           <label>Project<select aria-label="Activity grid project" className="quiet-select" value={filters.projectId} onChange={event => onFiltersChange({ ...filters, projectId: event.target.value })}>

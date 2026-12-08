@@ -16,7 +16,7 @@ export function GuidedJournalForm({ existing, date, onSave }: {
   const [energy, setEnergy] = useState(existing?.energy ?? 6);
   const progress = useRef<HTMLDivElement>(null);
   useEffect(() => { progress.current?.focus(); }, [step]);
-  return <form className="form journal-form" onSubmit={(event) => {
+  return <form className="form flex flex-col gap-[22px] journal-form" onSubmit={(event) => {
     event.preventDefault();
     if (step !== 1) { setStep(step + 1); return; }
     const data = new FormData(event.currentTarget);
@@ -52,8 +52,8 @@ export function GuidedJournalForm({ existing, date, onSave }: {
       <p className="form-hint">Both answers are optional. Keep a few words, or just how you feel.</p>
     </fieldset>
     <div className="journal-actions">
-      {step > 0 && <button type="button" className="secondary-button" onClick={() => setStep(step - 1)}>Back</button>}
-      {step < 1 ? <button key="continue" type="button" className="primary-button" onClick={() => setStep(step + 1)}>Continue <ArrowRight size={16} /></button> : <button key="save" type="submit" className="primary-button">Keep this reflection <Check size={16} /></button>}
+      {step > 0 && <button type="button" className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => setStep(step - 1)}>Back</button>}
+      {step < 1 ? <button key="continue" type="button" className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => setStep(step + 1)}>Continue <ArrowRight size={16} /></button> : <button key="save" type="submit" className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold">Keep this reflection <Check size={16} /></button>}
     </div>
   </form>;
 }
@@ -79,7 +79,7 @@ export default function ReflectView({ entries, onWrite }: { entries: DailyCheckI
       <div><p className="eyebrow"><span className="green-dot" />{prettyDate(today, { weekday: "long", month: "long", day: "numeric" })}</p>
         <h2>{todayEntry ? "There is always room for another thought." : "Pause. Notice. Make room for you."}</h2>
         <p>A few gentle questions about how you feel and what mattered today. Two minutes is enough.</p>
-        <button className="primary-button" onClick={() => onWrite(today)}>{todayEntry ? "Revisit today" : "Start today’s reflection"}<ArrowRight size={16} /></button>
+        <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => onWrite(today)}>{todayEntry ? "Revisit today" : "Start today’s reflection"}<ArrowRight size={16} /></button>
       </div><Illustration kind="sprout" className="journal-sprout" />
     </section>
     <div className="journal-history-heading"><div><p className="eyebrow">YOUR JOURNAL</p><h2>The days, in your words.</h2></div><div className="journal-layout" role="group" aria-label="Journal layout"><button aria-label="Tiles" aria-pressed={layout === "tiles"} onClick={() => changeLayout("tiles")}><LayoutGrid size={16} />Tiles</button><button aria-label="Lines" aria-pressed={layout === "lines"} onClick={() => changeLayout("lines")}><List size={16} />Lines</button></div></div>
@@ -88,9 +88,9 @@ export default function ReflectView({ entries, onWrite }: { entries: DailyCheckI
       <label>To<input type="date" value={to} min={from || undefined} max={today} onChange={(e) => setTo(e.target.value)} /></label>
       <div className="journal-filter-control" role="group" aria-labelledby="journal-filter-label">
         <span id="journal-filter-label">Filter</span>
-        <button className="secondary-button journal-range-button" onClick={() => { setFrom(relativeDay(-6)); setTo(today); }}>Last 7 days</button>
+        <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold journal-range-button" onClick={() => { setFrom(relativeDay(-6)); setTo(today); }}>Last 7 days</button>
       </div>
-      {(from || to) && <button className="text-button" onClick={() => { setFrom(""); setTo(""); }}>Clear dates</button>}
+      {(from || to) && <button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]" onClick={() => { setFrom(""); setTo(""); }}>Clear dates</button>}
     </div>
     <p className="form-hint" role="status">{invalidRange ? "Choose an end date on or after the start date." : `${filtered.length} ${filtered.length === 1 ? "entry" : "entries"} · newest first`}</p>
     {!filtered.length && <Empty>{entries.length ? "No reflections in this date range. Try different dates." : "Your words will find a home here. Begin with how you feel today."}</Empty>}
@@ -99,7 +99,7 @@ export default function ReflectView({ entries, onWrite }: { entries: DailyCheckI
       <div className="journal-entry-body">
         {[["What moved forward", entry.movedForward], ["On your mind", entry.reflection.text], [entry.dailyPrompt || "A little perspective", entry.dailyAnswer], ["Glad for today", entry.gratitude], ["For tomorrow", entry.tomorrow]].filter(([, answer]) => answer?.trim()).map(([question, answer]) => <div key={question}><h3>{question}</h3><p>{answer}</p></div>)}
         {![entry.movedForward, entry.reflection.text, entry.dailyAnswer, entry.gratitude, entry.tomorrow].some((value) => value?.trim()) && <p>A moment to check in. No words needed.</p>}
-        <button className="secondary-button" onClick={() => onWrite(entry.date)}>Edit reflection</button>
+        <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => onWrite(entry.date)}>Edit reflection</button>
       </div>
     </details>)}</div>
   </div>;

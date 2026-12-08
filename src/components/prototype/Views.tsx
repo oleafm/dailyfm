@@ -137,7 +137,7 @@ export function TaskList({
           )}
         </div>
       ))}
-      {tasks.length > initialLimit && <button className="text-button task-view-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : `View more (${tasks.length - initialLimit})`} <ArrowRight size={14} /></button>}
+      {tasks.length > initialLimit && <button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333] task-view-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : `View more (${tasks.length - initialLimit})`} <ArrowRight size={14} /></button>}
       {!tasks.length && (
         <Empty>A fresh page. Add something you want to make time for.</Empty>
       )}
@@ -162,10 +162,10 @@ export function PlanCard({
   onOpen: (id: string) => void;
 }) {
   if (area === "be") return (
-    <section className="card plan-card activity-log-card">
+    <section className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px] plan-card activity-log-card">
       <div className="activity-log-heading">
         <SectionHeading title="Forgot to log an activity?" />
-        <button className="primary-button" onClick={onNew}>
+        <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={onNew}>
           <Plus size={16} aria-hidden="true" /> Log an activity
         </button>
       </div>
@@ -190,7 +190,7 @@ export function PlanCard({
     </section>
   );
   return (
-    <section className="card plan-card">
+    <section className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px] plan-card">
       <SectionHeading
         eyebrow="A LITTLE INTENTION"
         title="One small step."
@@ -230,7 +230,7 @@ export function ReflectionCard({
           ? "Your thoughts have a home here. Come back whenever you need."
           : "Not what you did. Not what’s next. Just you, right now."}
       </p>
-      <button className="text-button" onClick={onClick}>
+      <button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]" onClick={onClick}>
         {done ? "Revisit your check-in" : "A two-minute check-in"}
         <ArrowUpRight size={16} />
       </button>
@@ -281,19 +281,19 @@ export function ChallengeTeaser({
 function ProjectLogNote({ note, onSave }: { note?: string; onSave: (note: string) => void }) {
   const [editing, setEditing] = useState(false);
   return editing ? (
-    <form className="form project-note-form" onSubmit={event => {
+    <form className="form flex flex-col gap-[22px] project-note-form" onSubmit={event => {
       event.preventDefault();
       onSave(String(new FormData(event.currentTarget).get("note") || ""));
       setEditing(false);
     }}>
       <label>Note<textarea name="note" defaultValue={note} maxLength={1000} rows={2} autoFocus /></label>
       <div className="project-note-actions">
-        <button className="primary-button" type="submit">Save note</button>
-        <button className="secondary-button" type="button" onClick={() => setEditing(false)}>Discard changes</button>
+        <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" type="submit">Save note</button>
+        <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" type="button" onClick={() => setEditing(false)}>Discard changes</button>
       </div>
     </form>
   ) : (
-    <button className="project-note-edit secondary-button" onClick={() => setEditing(true)}>
+    <button className="project-note-edit secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => setEditing(true)}>
       <Pencil size={14} aria-hidden="true" />{note ? "Edit note" : "Add a note"}
     </button>
   );
@@ -356,7 +356,7 @@ export function ProjectsView({
     return (
       <>
         <button
-          className="text-button back-link"
+          className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333] back-link"
           onClick={() => onSelect(null)}
         >
           <ArrowLeft size={15} />
@@ -371,7 +371,7 @@ export function ProjectsView({
           <p>{project.description}</p></div>
           <div className="project-header-actions">
             {!project.completedAt && <button className="project-focus-button" onClick={() => onProjectFocus(project.id)}><span className="sidebar-focus-play"><Play size={15} aria-hidden="true" /></span>Start project focus</button>}
-            <button className="secondary-button" disabled={!project.completedAt && activeTimerProject === project.id} title={activeTimerProject === project.id ? "Save or reset the current timer before completing this project" : undefined} onClick={() => onCompleteProject(project.id, !project.completedAt)}>{project.completedAt ? "Reopen project" : "Complete project"}</button>
+            <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" disabled={!project.completedAt && activeTimerProject === project.id} title={activeTimerProject === project.id ? "Save or reset the current timer before completing this project" : undefined} onClick={() => onCompleteProject(project.id, !project.completedAt)}>{project.completedAt ? "Reopen project" : "Complete project"}</button>
           </div>
         </div>
         <div className="project-stat-grid">
@@ -381,23 +381,23 @@ export function ProjectsView({
             { value: `${stats.days} of 7`, label: "days with activity" },
             isBe ? { value: project.completedAt ? "Completed" : "Active", label: "project status" } : { value: stats.tasks, label: "tasks completed" },
           ].map((s) => (
-            <div className="card" key={s.label}>
+            <div className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px]" key={s.label}>
               <strong>{s.value}</strong>
               <span>{s.label}</span>
             </div>
           ))}
         </div>
-        {isBe ? <section className="card project-time-logs">
+        {isBe ? <section className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px] project-time-logs">
           <SectionHeading eyebrow="TIME FOR LIFE" title="Your time logs." />
           {logs.length ? <>{(allLogs ? logs : logs.slice(0, 10)).map(session => <article className="project-log" key={session.id}>
             <div className="project-log-heading"><div><h3>{session.title || project.name}</h3><p>{prettyDate(session.date)} · {displayTime(session.startedAt)}{session.endedAt ? ` — ${displayTime(session.endedAt)}` : " · End time not recorded"}</p></div><strong>{clock(session.durationSeconds)}</strong></div>
             {session.note && <p className="project-log-note">{session.note}</p>}
             <ProjectLogNote note={session.note} onSave={note => onSessionNote(project.id, session.id, note)} />
-          </article>)}{logs.length > 10 && <button className="text-button" onClick={() => setAllLogs(!allLogs)}>{allLogs ? "Show less" : "View all logs"}</button>}</> : <Empty>Start a project focus session. Your time and notes will appear here.</Empty>}
+          </article>)}{logs.length > 10 && <button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]" onClick={() => setAllLogs(!allLogs)}>{allLogs ? "Show less" : "View all logs"}</button>}</> : <Empty>Start a project focus session. Your time and notes will appear here.</Empty>}
         </section> : <div className="detail-grid project-workspace">
-          <section className="card project-tasks">
+          <section className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px] project-tasks">
             <div className="project-tasks-heading"><SectionHeading title="Tasks." />
-              <button className="primary-button" onClick={onNewTask}><Plus size={16} />Add a Task</button>
+              <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={onNewTask}><Plus size={16} />Add a Task</button>
             </div>
             <div className="filter-tabs project-task-filters" role="group" aria-label="Filter project tasks">{[["open", "Open"], ["done", "Done"], ["archived", "Archived"]].map(([value, label]) => <button key={value} className={taskFilter === value ? "active" : ""} aria-pressed={taskFilter === value} onClick={() => setTaskFilter(value)}>{label}</button>)}</div>
             <TaskList
@@ -406,7 +406,7 @@ export function ProjectsView({
               onToggle={onToggleTask} onFocus={onFocus} onOpen={onOpenTask}
             />
           </section>
-          <section className="card project-journal">
+          <section className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px] project-journal">
             <SectionHeading eyebrow="PROOF OF PROGRESS" title="Completed today." />
             {completedToday.length ? <div className="activity-list">{(allCompleted ? chronologicalActivities(completedToday) : chronologicalActivities(completedToday).slice(0,10)).map((activity) => {
               const id = activity.id.slice(5);
@@ -416,7 +416,7 @@ export function ProjectsView({
                 <p className="activity-meta">{activity.recordedAt ? <>Completed at <time dateTime={activity.recordedAt}>{displayTime(activity.recordedAt)}</time></> : "Completion time not recorded"}</p></div>
                 <span className="task-tracked-total"><strong>{clock(taskHistory(state, id).seconds)}</strong><small>tracked</small></span>
               </article>;
-            })}{!allCompleted && completedToday.length > 10 && <button className="text-button task-view-more" onClick={() => setAllCompleted(true)}>View more ({completedToday.length - 10}) <ArrowRight size={14} /></button>}</div> : <Empty>No tasks completed today yet. Completed tasks will appear here as you go.</Empty>}
+            })}{!allCompleted && completedToday.length > 10 && <button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333] task-view-more" onClick={() => setAllCompleted(true)}>View more ({completedToday.length - 10}) <ArrowRight size={14} /></button>}</div> : <Empty>No tasks completed today yet. Completed tasks will appear here as you go.</Empty>}
           </section>
         </div>}
       </>
@@ -430,13 +430,13 @@ export function ProjectsView({
           <h1>Work in progress.</h1>
           <p>Your active projects, completed chapters, and time well spent.</p>
         </div>
-        <button className="primary-button" onClick={onNew}>
+        <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={onNew}>
           <Plus size={16} />
           New project
         </button>
       </div>
       <div className="project-stat-grid project-overview-stats">
-        {[{value: counts.active, label: "active projects"}, {value: counts.completed, label: "completed projects"}, {value: `${counts.percent}%`, label: "projects completed"}].map(stat => <div className="card" key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
+        {[{value: counts.active, label: "active projects"}, {value: counts.completed, label: "completed projects"}, {value: `${counts.percent}%`, label: "projects completed"}].map(stat => <div className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px]" key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
       </div>
       <div className="filter-tabs project-overview-filters" role="group" aria-label="Filter projects">{["active", "completed"].map(value => <button key={value} className={projectFilter === value ? "active" : ""} aria-pressed={projectFilter === value} onClick={() => setProjectFilter(value)}>{value === "active" ? "Active" : "Completed"}</button>)}</div>
       <div className="projects-grid">
@@ -444,7 +444,7 @@ export function ProjectsView({
           const stats = evidence(p);
           return (
             <button
-              className="project-card card"
+              className="project-card card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px]"
               key={p.id}
               onClick={() => onSelect(p.id)}
             >
@@ -535,7 +535,7 @@ export function MemoriesView({
           </h1>
           <p>Go somewhere. Try something. Keep a piece of it.</p>
         </div>
-        <button className="secondary-button" onClick={onNew}>
+        <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={onNew}>
           <Plus size={16} />
           New invitation
         </button>
@@ -553,7 +553,7 @@ export function MemoriesView({
             (x) => x.challengeId === c.id && x.date.slice(0, 7) === c.month,
           ).length;
           return (
-            <article className="card challenge-card" key={c.id}>
+            <article className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px] challenge-card" key={c.id}>
               <span
                 className={`challenge-category ${c.category.toLowerCase()}`}
               >
@@ -581,7 +581,7 @@ export function MemoriesView({
                 </small>
               </div>
               <button
-                className="text-button"
+                className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]"
                 onClick={() => onCompletion(c.id)}
               >
                 {count >= c.target

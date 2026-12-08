@@ -53,3 +53,9 @@ Open a task’s name to see its description, progress notes, total focused time,
 ## Activity history
 
 “Your days” supports recent 16, 26, and 52-week ranges. Accounts older than one year also get a calendar-year filter based on their Supabase registration date. Selecting a year includes all its dates, including leap day; selecting a week range returns to recent history. The calendar frame stays the same size across filters at a given screen width, with square cells sized to fit. Project and Category filters intersect with the home Do/Be area; choices are scoped to that area and selections clear when the area changes. Completed projects remain selectable for historical activity. Chart squares, day details, and momentum use the same filters. Day counts follow the displayed period; streak and momentum metrics continue to describe current consistency. Run `npm run test:activity` for date, registration-age, sizing, and area/project/category filtering checks.
+
+## Styling
+
+The UI uses Tailwind CSS 3 utilities while preserving the daily.fm design. Theme colors, the panel radius, and the font alias are configured in `tailwind.config.ts` and backed by the existing CSS variables. Cards, buttons, headings and form containers use utilities directly in React. `src/app/globals.css` composes utilities with `@apply` for component descendants, responsive overrides, focus/hover states, and complex controls. Semantic class names remain as styling and interaction hooks. Custom keyframes, animation transforms, asset URLs and dynamic CSS variables remain CSS.
+
+Keep existing breakpoints and reduced-motion behavior when changing styles. Use an explicit length hint for variable font sizes, such as `text-[length:var(--flip-size)]`, so Tailwind does not interpret them as colors. This styling migration adds no component library and changes no application behavior. The daily garden and bloom celebration remain paused.
