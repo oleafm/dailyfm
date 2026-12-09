@@ -102,3 +102,8 @@ it("allows adding missed time while retaining actual timestamps and measured dur
     assert.equal(state.activities[0].endedAt, shortTimer.endedAt);
   }
 });
+it("creates a task with an optional deadline from the finish form without changing existing task deadlines",()=>{
+ let id=0;const created=finishSession(fresh(),timer,120,{...details,createTask:true,newTaskDueDate:"2026-12-09"},()=>String(++id));assert.equal(created.tasks[0].dueDate,"2026-12-09");assert.equal(created.sessions[0].taskId,created.tasks[0].id);
+ const linked=finishSession(created,timer,120,{...details,taskId:created.tasks[0].id,newTaskDueDate:"2027-01-01"},()=>"next");assert.equal(linked.tasks[0].dueDate,"2026-12-09");
+ assert.throws(()=>finishSession(fresh(),timer,120,{...details,createTask:true,newTaskDueDate:"2026-02-30"},()=>"bad"),/valid task due date/);
+});

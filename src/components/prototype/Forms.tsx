@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import AreaToggle from "./AreaToggle";
+import { isValidDueDate } from "@/lib/prototype/task-dates";
 import { ArrowRight, Check } from "lucide-react";
 import {
   Activity,
@@ -43,8 +44,11 @@ export function TaskForm({
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
+        const dueDate = String(f.get("dueDate") || "");
+        if (dueDate && !isValidDueDate(dueDate)) return;
         onSave({
           id: uid(),
+          dueDate: dueDate || undefined,
           title: String(f.get("title")).trim(),
           area,
           projectId: projectId || undefined,
@@ -71,6 +75,7 @@ export function TaskForm({
           placeholder="Give the case study a clearer story"
         />
       </label>
+      <label>Due date <span className="optional">optional</span><input type="date" name="dueDate" min="1000-01-01" max="9999-12-31" /></label>
       <label>Description <span className="optional">optional</span>
         <textarea name="description" rows={3} maxLength={6000} placeholder="What does this task involve? What will done look like?" />
       </label>

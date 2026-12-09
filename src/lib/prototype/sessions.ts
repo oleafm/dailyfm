@@ -1,6 +1,7 @@
 import { ActiveTimer, Activity, Area, PrototypeState, TimerSession } from "./types";
 import { dateKey } from "./seed";
 import { projectArea } from "./projects";
+import { isValidDueDate } from "./task-dates";
 
 export interface SessionDetails {
   pomodoroLogs?: { id: string; durationSeconds: number }[];
@@ -9,6 +10,7 @@ export interface SessionDetails {
   category: string;
   taskId?: string;
   createTask?: boolean;
+  newTaskDueDate?: string;
   projectId?: string;
   newProjectName?: string;
   note: string;
@@ -45,8 +47,9 @@ export function finishSession(state: PrototypeState, timer: ActiveTimer, seconds
   let taskId = tasks.find((task) => task.id === details.taskId)?.id;
   if (projectId && details.area === "be" && details.createTask) throw new Error("Be projects contain time logs, not tasks.");
   if (details.createTask) {
+    if (details.newTaskDueDate && !isValidDueDate(details.newTaskDueDate)) throw new Error("Choose a valid task due date.");
     taskId = makeId();
-    tasks = [...tasks, { id: taskId, title, area: details.area, category, projectId, completed: false, status: "in_progress" }];
+    tasks = [...tasks, { id: taskId, title, area: details.area, category, projectId, dueDate: details.newTaskDueDate || undefined, completed: false, status: "in_progress" }];
   }
   if (taskId) tasks = tasks.map((task) => task.id === taskId && !task.completed ? { ...task, status: "in_progress" } : task);
   return {

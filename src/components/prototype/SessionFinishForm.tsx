@@ -5,6 +5,7 @@ import { ActiveTimer, Area, Project, Task } from "@/lib/prototype/types";
 import { displayTime, parseFocusedDuration, SessionDetails } from "@/lib/prototype/sessions";
 import { clock } from "./TimerCard";
 import AreaToggle from "./AreaToggle";
+import { isValidDueDate } from "@/lib/prototype/task-dates";
 import { projectArea, activeProjectsInArea, projectCategories } from "@/lib/prototype/projects";
 
 export default function SessionFinishForm({ timer, seconds, tasks, projects, initialArea, onSave, onReset }: {
@@ -23,6 +24,7 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
   const [projectId, setProjectId] = useState(originalProject && !originalProject.completedAt && projectArea(originalProject) === area ? originalProject.id : "");
   const [category, setCategory] = useState(original?.category || originalProject?.category || (area === "do" ? "Work" : "Rest"));
   const [note, setNote] = useState("");
+  const [newTaskDueDate, setNewTaskDueDate] = useState("");
   const [projectName, setProjectName] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [editingTime, setEditingTime] = useState(false);
@@ -72,6 +74,7 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
       }}>{taskId !== "__new" && <Plus size={14} />}{taskId === "__new" ? "Cancel new task" : "Create new task"}</button>
     </div>}
     <label>{selectedTaskId === "__new" ? "New task name" : "What did you focus on?"}<input required value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} /></label>
+    {selectedTaskId === "__new" && <label>Due date <span className="optional">optional</span><input type="date" min="1000-01-01" max="9999-12-31" value={newTaskDueDate} onChange={event => setNewTaskDueDate(event.target.value)} /></label>}
     {selectedTaskId === "__new" && <p className="form-hint">The task will be created in the selected project when you save, with this time linked to it.</p>}
   </>;
   return <form className="form flex flex-col gap-[22px] session-finish-form" onSubmit={(event) => {
@@ -81,10 +84,12 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
     if (duration === null) { setEditingTime(true);setError("Use hh:mm:ss with a duration of at least 00:00:01.");return; }
     if (!title.trim()) { setError("Give this session a short name.");return; }
     if (projectId === "__new" && !projectName.trim()) { setError("Give the new project a name.");return; }
+    if (selectedTaskId === "__new" && newTaskDueDate && !isValidDueDate(newTaskDueDate)) { setError("Choose a valid task due date."); return; }
     setError("");
     onSave({ title: title.trim(), area, category, durationSeconds: duration,
       pomodoroLogs: pomodoroLogs ? selectedLogs.map(id => ({ id, durationSeconds: parseFocusedDuration(logDurations[id])! })) : undefined,
       taskId: area === "do" && selectedTaskId && selectedTaskId !== "__new" ? selectedTaskId : undefined,
+      newTaskDueDate: selectedTaskId === "__new" ? newTaskDueDate || undefined : undefined,
       createTask: area === "do" && selectedTaskId === "__new", projectId: projectId !== "__new" ? projectId || undefined : undefined,
       newProjectName: projectId === "__new" ? projectName.trim() : undefined, note });
   }}>

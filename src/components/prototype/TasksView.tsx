@@ -1,6 +1,8 @@
 "use client";
 import { timerDisplay } from "@/lib/prototype/active-timer";
 import { useState } from "react";
+import TaskDueDate from "./TaskDueDate";
+import { isValidDueDate } from "@/lib/prototype/task-dates";
 import { ArrowRight, Archive, Play, Check, Plus } from "lucide-react";
 import { ActiveTimer, PrototypeState, Task, TaskNote, TaskStatus, TimerSession } from "@/lib/prototype/types";
 import { taskHistory, taskStatus } from "@/lib/prototype/tasks";
@@ -9,9 +11,9 @@ import { dateKey, prettyDate } from "@/lib/prototype/seed";
 import { clock } from "./TimerCard";
 import { Empty, SectionHeading } from "./UI";
 const statusNames = { todo: "To do", in_progress: "In progress", done: "Done" };
-type TaskChanges = Pick<Task, "title" | "description" | "notes">;
+type TaskChanges = Pick<Task, "title" | "description" | "notes" | "dueDate">;
 interface Props {
-  state: PrototypeState; selected: string | null; timer: ActiveTimer | null; seconds: number;
+  today: string; state: PrototypeState; selected: string | null; timer: ActiveTimer | null; seconds: number;
   onPause: () => void; onFinish: () => void;
   onToggle: (id: string) => void; onFocus: (id: string) => void;
   onStatus: (id: string, status: TaskStatus) => void;
@@ -30,6 +32,7 @@ function TaskDetail(props: Props & { task: Task }) {
   const { task, state, timer, seconds } = props;
   const history = taskHistory(state, task.id);
   const [title, setTitle] = useState(task.title);
+  const [dueDate, setDueDate] = useState(task.dueDate || "");
   const [description, setDescription] = useState(task.description || "");
   const [newNote, setNewNote] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
@@ -43,6 +46,7 @@ function TaskDetail(props: Props & { task: Task }) {
   const status = taskStatus(task);
   const patchNotes = (notes: TaskNote[]) => props.onEdit(task.id, { notes });
   return <div className="task-detail">
+    <TaskDueDate task={task} today={props.today} />
     <div className="task-panel-actions">
       <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => props.onToggle(task.id)} disabled={!!task.archivedAt}><Check size={14} />{task.completed ? "Reopen" : "Mark done"}</button>
       <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" disabled={!!active && !task.archivedAt} title={active ? "Finish the session before archiving" : undefined} onClick={() => props.onArchive(task.id,!task.archivedAt)}><Archive size={14} />{task.archivedAt ? "Restore" : "Archive"}</button>
@@ -56,8 +60,9 @@ function TaskDetail(props: Props & { task: Task }) {
     <div className="task-stat-grid">{[[clock(history.seconds), "total focused time"], [String(history.sessions.length), "saved sessions"], [String(history.days), "days with focus"]].map(([value,label]) => <div className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px]" key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
     <div className="task-workspace-grid">
       <section className="card min-w-0 rounded-panel border border-solid border-card bg-surface p-[26px]">
-        <form className="form flex flex-col gap-[22px]" onSubmit={(event) => { event.preventDefault(); if (!title.trim()) return; props.onEdit(task.id, { title: title.trim(), description: description.trim() }); setDetailsSaved(true); }}>
+        <form className="form flex flex-col gap-[22px]" onSubmit={(event) => { event.preventDefault(); if (!title.trim() || (dueDate && !isValidDueDate(dueDate))) return; props.onEdit(task.id, { title: title.trim(), description: description.trim(), dueDate: dueDate || undefined }); setDetailsSaved(true); }}>
           <label>Task name<input required maxLength={100} value={title} onChange={(event) => {setTitle(event.target.value);setDetailsSaved(false);}} /></label>
+          <label>Due date <span className="optional">optional</span><input type="date" name="dueDate" min="1000-01-01" max="9999-12-31" value={dueDate} onChange={(event) => {setDueDate(event.target.value);setDetailsSaved(false);}} /></label>
           <label>Description<textarea aria-label="Description" rows={5} maxLength={6000} value={description} onChange={(event) => {setDescription(event.target.value);setDetailsSaved(false);}} placeholder="What does this task involve? What will done look like?" /></label>
           <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" type="submit">Save changes</button>{detailsSaved && <p className="form-hint" role="status">Task details updated.</p>}
         </form>

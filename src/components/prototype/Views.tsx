@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import TaskDueDate from "./TaskDueDate";
+import { prioritizeDueTasks } from "@/lib/prototype/task-dates";
 import {
   ArrowLeft,
   ArrowRight,
@@ -125,6 +127,7 @@ export function TaskList({
               event.preventDefault(); onOpen(t.id);
             }}>{t.title}</a>
             <small>{t.category}</small>
+            <TaskDueDate task={t} />
           </div>
           {!t.completed && !t.archivedAt && (
             <button
@@ -200,7 +203,7 @@ export function PlanCard({
       <TaskList
         key={area}
         initialLimit={5}
-        tasks={tasks.filter((t) => t.area === area && !t.archivedAt && !t.completed)}
+        tasks={prioritizeDueTasks(tasks.filter((t) => t.area === area && !t.archivedAt && !t.completed), relativeDay(0))}
         onToggle={onToggle}
         onFocus={onFocus}
         onOpen={onOpen}

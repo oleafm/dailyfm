@@ -1,5 +1,7 @@
 "use client";
 import HomeFlipClock from "./HomeFlipClock";
+import { useLocalToday } from "./useLocalToday";
+import { isValidDueDate } from "@/lib/prototype/task-dates";
 import { useProjectRecency } from "./useProjectRecency";
 import { jumpBackInProjects } from "@/lib/prototype/project-recency";
 import WeeklyInsights, { WeeklyPreview } from "./WeeklyInsights";
@@ -265,7 +267,7 @@ function Workspace({
       resize.disconnect();
     };
   }, [view, ready, hasConflict]);
-  const today = relativeDay(0);
+  const today = useLocalToday();
   const seconds = timer ? timerElapsed(timer, now) : 0;
   const displayedSeconds = timer ? timerDisplay(timer, now) : 0;
   function completeCountdown(current: ActiveTimer, at: number) {
@@ -450,7 +452,8 @@ function Workspace({
     const task = state.tasks.find((task) => task.id === id);
     if (task) setTaskStatus(id, task.completed ? "todo" : "done");
   }
-  function editTask(id: string, changes: Partial<Pick<Task, "title" | "description" | "notes">>) {
+  function editTask(id: string, changes: Partial<Pick<Task, "title" | "description" | "notes" | "dueDate">>) {
+    if (changes.dueDate && !isValidDueDate(changes.dueDate)) return;
     setState((current) => ({ ...current, tasks: current.tasks.map((task) => task.id === id ? { ...task, ...changes } : task) }));
   }
   function archiveTask(id: string, archived: boolean) {
@@ -871,7 +874,7 @@ function Workspace({
       </div>
       {selectedTask && <Modal presentation="drawer" title="Task details" onClose={closeTask}>
         {account && saveStatus === "error" && <div className="account-save-status has-error" role="alert">Changes aren’t saved to your account yet. Keep this tab open and retry.<button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]" onClick={retry}>Retry save</button></div>}
-        <TasksView state={state} selected={selectedTask} timer={timer} seconds={seconds}
+        <TasksView today={today} state={state} selected={selectedTask} timer={timer} seconds={seconds}
           onPause={pauseTimer} onFinish={stopTimer} onToggle={toggleTask} onStatus={setTaskStatus} onFocus={(id) => startTimer(id)} onEdit={editTask} onArchive={archiveTask}
           onSession={(id, taskId, note) => setState((current) => editTaskSession(current, id, taskId, note))} />
       </Modal>}

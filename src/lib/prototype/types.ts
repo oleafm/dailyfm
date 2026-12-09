@@ -35,6 +35,7 @@ export interface Task {
   completed: boolean;
   description?: string;
   status?: TaskStatus;
+  dueDate?: string;
   notes?: TaskNote[];
   archivedAt?: string;
 }

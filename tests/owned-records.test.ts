@@ -84,3 +84,9 @@ it("persists added focus time beyond the measured window without changing timest
  assert.deepEqual(loaded.data.sessions.find((s:any)=>s.id===session.id),session);
  assert.equal(loaded.data.activities.find((a:any)=>a.id==="session-added-time").minutes,908/60);
 });
+it("round-trips, edits, and removes optional task due dates with the existing schema",async()=>{
+ const record=await load(alice);record.data.tasks[0].dueDate="2026-12-09";await save(record.data,record.revision);
+ const dated=await load(alice);assert.equal(dated.data.tasks[0].dueDate,"2026-12-09");dated.data.tasks[0].dueDate="2026-12-12";await save(dated.data,dated.revision);
+ const edited=await load(alice);assert.equal(edited.data.tasks[0].dueDate,"2026-12-12");delete edited.data.tasks[0].dueDate;await save(edited.data,edited.revision);
+ assert.equal((await load(alice)).data.tasks[0].dueDate,undefined);
+});

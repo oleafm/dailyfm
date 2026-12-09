@@ -37,3 +37,24 @@ it("project proof includes only this project’s tasks completed on the requeste
   assert.equal(projectCompletions(state,"p","2026-10-29").length,0);
   state.tasks[0].completed=false;assert.equal(projectCompletions(state,"p","2026-10-30").length,0);
 });
+
+import { isValidDueDate, prioritizeDueTasks, taskDueStatus } from "../src/lib/prototype/task-dates";
+it("validates optional date-only deadlines including leap years",()=>{
+ for(const date of ["2026-12-09","2024-02-29","1000-01-01","9999-12-31"])assert(isValidDueDate(date));
+ for(const date of [undefined,"","2026-02-29","2026-02-30","2026-13-01","2026-1-09","2026-12-09T00:00:00Z","0000-01-01"])assert(!isValidDueDate(date));
+});
+it("derives overdue and due-today states without replacing the task lifecycle",()=>{
+ const dated={...task,dueDate:"2026-12-09",status:"in_progress" as const};
+ assert.equal(taskDueStatus(dated,"2026-12-08"),"upcoming");assert.equal(taskDueStatus(dated,"2026-12-09"),"today");assert.equal(taskDueStatus(dated,"2026-12-10"),"overdue");assert.equal(taskStatus(dated),"in_progress");
+ assert.equal(taskDueStatus({...dated,completed:true},"2026-12-10"),null);assert.equal(taskDueStatus({...dated,archivedAt:"2026-12-10"},"2026-12-10"),null);assert.equal(taskDueStatus(task,"2026-12-10"),null);assert.equal(taskDueStatus({...task,dueDate:"bad"},"2026-12-10"),null);
+});
+it("puts all overdue tasks oldest first, then today, before other tasks without mutating input",()=>{
+ const items=[{...task,id:"undated"},{...task,id:"future",dueDate:"2026-12-11"},{...task,id:"today",dueDate:"2026-12-09"},{...task,id:"recent",dueDate:"2026-12-08"},{...task,id:"oldest",dueDate:"2026-11-20"},{...task,id:"tie",dueDate:"2026-12-08"}];const before=items.map(t=>t.id);
+ assert.deepEqual(prioritizeDueTasks(items,"2026-12-09").map(t=>t.id),["oldest","recent","tie","today","undated","future"]);assert.deepEqual(items.map(t=>t.id),before);
+ assert.equal(prioritizeDueTasks(items,"2026-12-10")[3].id,"today");
+});
+it("preserves due dates through completion, reopening and archiving without showing completed tasks overdue",()=>{
+ const s=fresh();s.tasks[0].dueDate="2026-10-28";
+ const done=changeTaskStatus(s,"stripe","done",null,now,()=>"unused");assert.equal(done.tasks[0].dueDate,"2026-10-28");assert.equal(taskDueStatus(done.tasks[0],"2026-10-29"),null);
+ const reopened=changeTaskStatus(done,"stripe","todo",null,now,()=>"unused");assert.equal(taskDueStatus(reopened.tasks[0],"2026-10-29"),"overdue");assert.equal(taskDueStatus({...reopened.tasks[0],archivedAt:"2026-10-29"},"2026-10-29"),null);
+});
