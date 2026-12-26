@@ -107,3 +107,40 @@ it("creates a task with an optional deadline from the finish form without changi
  const linked=finishSession(created,timer,120,{...details,taskId:created.tasks[0].id,newTaskDueDate:"2027-01-01"},()=>"next");assert.equal(linked.tasks[0].dueDate,"2026-12-09");
  assert.throws(()=>finishSession(fresh(),timer,120,{...details,createTask:true,newTaskDueDate:"2026-02-30"},()=>"bad"),/valid task due date/);
 });
+
+it("saves optional session notes without asking for a description, using the task or project as its label", () => {
+  const state = fresh();
+  state.projects = [{ id: "project", name: "Portfolio", area: "do", category: "Work", description: "", color: "sage", milestones: [] }];
+  state.tasks = [{ id: "task", title: "Write the case study", area: "do", category: "Work", projectId: "project", completed: false }];
+  const cases = [
+    { taskId: "task", projectId: "project", expected: "Write the case study" },
+    { projectId: "project", expected: "Portfolio" },
+    { newProjectName: "New project", expected: "New project" },
+    { expected: "Focus session" },
+  ];
+  for (const assignment of cases) {
+    for (const note of ["", "  Clarified the introduction.  "]) {
+      let id = 0;
+      const saved = finishSession(state, timer, 120, { ...assignment, area: "do", category: "Work", note }, () => `optional-${++id}`);
+      assert.equal(saved.sessions[0].title, assignment.expected);
+      assert.equal(saved.activities[0].title, assignment.expected);
+      assert.equal(saved.sessions[0].note, note.trim());
+      assert.equal(saved.activities[0].note, note.trim());
+    }
+  }
+});
+it("preserves older custom session titles and notes when adding another session", () => {
+  const previous = finishSession(fresh(), timer, 120, { ...details, title: "Reworked the introduction", note: "Keep the shorter version" }, () => "old");
+  const saved = finishSession(previous, timer, 60, { area: "do", category: "Work", note: "" }, () => "new");
+  assert.equal(saved.sessions[0].title, "Reworked the introduction");
+  assert.equal(saved.sessions[0].note, "Keep the shorter version");
+  assert.equal(saved.sessions[1].title, "Focus session");
+});
+it("still requires a name only when the review creates a new task", () => {
+  assert.throws(() => finishSession(fresh(), timer, 120, { area: "do", category: "Work", createTask: true, note: "" }, () => "invalid"), /new task a name/);
+  let id = 0;
+  const saved = finishSession(fresh(), timer, 120, { area: "do", category: "Work", createTask: true, title: "New task", note: "" }, () => String(++id));
+  assert.equal(saved.tasks[0].title, "New task");
+  assert.equal(saved.sessions[0].title, "New task");
+  assert.equal(saved.sessions[0].note, "");
+});

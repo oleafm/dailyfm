@@ -20,13 +20,12 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
   const originalProject = projects.find((project) => project.id === (original?.projectId || timer.projectId));
   const [area, setArea] = useState<Area>(original?.area || (originalProject && projectArea(originalProject)) || initialArea);
   const [taskId, setTaskId] = useState(!originalProject?.completedAt ? original?.id || "" : "");
-  const [title, setTitle] = useState(original?.title || originalProject?.name || "Focus session");
+  const [newTaskName, setNewTaskName] = useState("");
   const [projectId, setProjectId] = useState(originalProject && !originalProject.completedAt && projectArea(originalProject) === area ? originalProject.id : "");
   const [category, setCategory] = useState(original?.category || originalProject?.category || (area === "do" ? "Work" : "Rest"));
   const [note, setNote] = useState("");
   const [newTaskDueDate, setNewTaskDueDate] = useState("");
   const [projectName, setProjectName] = useState("");
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [editingTime, setEditingTime] = useState(false);
   const [durationText, setDurationText] = useState(clock(Math.max(1, seconds)));
   const [confirmReset, setConfirmReset] = useState(false);
@@ -61,7 +60,7 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
       <label>Task <span className="optional">optional</span><select aria-label="Task" value={selectedTaskId} onChange={(event) => {
         setTaskId(event.target.value);
         const task = projectTasks.find(task => task.id === event.target.value);
-        if (task) { setTitle(task.title); setCategory(task.category); }
+        if (task) setCategory(task.category);
       }}>
         <option value="">No task</option>
         {taskId === "__new" && <option value="__new">New task from this session</option>}
@@ -70,10 +69,9 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
       {!projectTasks.length && projectId !== "__new" && <p className="form-hint">No open tasks in this project yet. You can create one below.</p>}
       <button type="button" className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333] session-new-task" onClick={() => {
         setTaskId(taskId === "__new" ? "" : "__new");
-        if (taskId !== "__new" && title === "Focus session") setTitle("");
       }}>{taskId !== "__new" && <Plus size={14} />}{taskId === "__new" ? "Cancel new task" : "Create new task"}</button>
     </div>}
-    <label>{selectedTaskId === "__new" ? "New task name" : "What did you focus on?"}<input required value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} /></label>
+    {selectedTaskId === "__new" && <label>New task name<input required value={newTaskName} onChange={(event) => setNewTaskName(event.target.value)} maxLength={100} /></label>}
     {selectedTaskId === "__new" && <label>Due date <span className="optional">optional</span><input type="date" min="1000-01-01" max="9999-12-31" value={newTaskDueDate} onChange={event => setNewTaskDueDate(event.target.value)} /></label>}
     {selectedTaskId === "__new" && <p className="form-hint">The task will be created in the selected project when you save, with this time linked to it.</p>}
   </>;
@@ -82,11 +80,11 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
     const duration = pomodoroLogs ? selectedFocusSeconds : parseFocusedDuration(durationText);
     if (pomodoroLogs && (!selectedLogs.length || pomodoroLogs.some(log => selectedLogs.includes(log.id) && (parseFocusedDuration(logDurations[log.id]) === null || parseFocusedDuration(logDurations[log.id])! > log.durationSeconds)))) { setError("Select focus logs and use hh:mm:ss within each log’s recorded duration."); return; }
     if (duration === null) { setEditingTime(true);setError("Use hh:mm:ss with a duration of at least 00:00:01.");return; }
-    if (!title.trim()) { setError("Give this session a short name.");return; }
+    if (selectedTaskId === "__new" && !newTaskName.trim()) { setError("Give the new task a name.");return; }
     if (projectId === "__new" && !projectName.trim()) { setError("Give the new project a name.");return; }
     if (selectedTaskId === "__new" && newTaskDueDate && !isValidDueDate(newTaskDueDate)) { setError("Choose a valid task due date."); return; }
     setError("");
-    onSave({ title: title.trim(), area, category, durationSeconds: duration,
+    onSave({ title: selectedTaskId === "__new" ? newTaskName.trim() : undefined, area, category, durationSeconds: duration,
       pomodoroLogs: pomodoroLogs ? selectedLogs.map(id => ({ id, durationSeconds: parseFocusedDuration(logDurations[id])! })) : undefined,
       taskId: area === "do" && selectedTaskId && selectedTaskId !== "__new" ? selectedTaskId : undefined,
       newTaskDueDate: selectedTaskId === "__new" ? newTaskDueDate || undefined : undefined,
@@ -110,13 +108,7 @@ export default function SessionFinishForm({ timer, seconds, tasks, projects, ini
       </div>) : <p className="form-hint">No focus time recorded yet. Reset to start a new Pomodoro.</p>}
     </fieldset>}
     {assignmentFields}
-    <details className="session-extra-details" open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
-      <summary>Add details <span className="optional">optional</span></summary>
-      <div className="session-extra-content">
-        <label>A note<textarea aria-label="Session note" rows={2} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Anything you’d like to remember?" /></label>
-
-      </div>
-    </details>
+    <label>Session note <span className="optional">optional</span><textarea aria-label="Session note" rows={3} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Anything you’d like to remember about this session?" /></label>
     {error && <p className="form-error" role="alert">{error}</p>}
     <div className="session-finish-actions"><button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" type="submit" disabled={!!pomodoroLogs && !selectedLogs.length}>{pomodoroLogs ? "Save selected logs" : "Save time"} <ArrowRight size={16} /></button></div>
   </form>;

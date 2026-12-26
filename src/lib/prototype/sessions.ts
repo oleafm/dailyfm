@@ -5,7 +5,7 @@ import { isValidDueDate } from "./task-dates";
 
 export interface SessionDetails {
   pomodoroLogs?: { id: string; durationSeconds: number }[];
-  title: string;
+  title?: string;
   area: Area;
   category: string;
   taskId?: string;
@@ -32,21 +32,23 @@ export function finishSession(state: PrototypeState, timer: ActiveTimer, seconds
   if (!Number.isSafeInteger(durationSeconds) || durationSeconds < 1) throw new Error("Focused time must be a positive whole number of seconds.");
   const adjustment = durationSeconds !== measuredSeconds ? { durationAdjusted: true, originalDurationSeconds: measuredSeconds } : {};
   const id = makeId();
-  const title = details.title.trim() || "Focus session";
   const category = details.category.trim() || (details.area === "do" ? "Work" : "Rest");
   let projects = state.projects;
   let tasks = state.tasks;
   const selectedProject = projects.find((project) => project.id === details.projectId);
   if (selectedProject && projectArea(selectedProject) !== details.area) throw new Error("Choose a project in the selected area.");
   if (selectedProject?.completedAt) throw new Error("Reopen this project before logging more time.");
+  const selectedTask = tasks.find((task) => task.id === details.taskId);
+  const title = details.title?.trim() || selectedTask?.title || details.newProjectName?.trim() || selectedProject?.name || "Focus session";
   let projectId = selectedProject?.id;
   if (details.newProjectName?.trim()) {
     projectId = makeId();
     projects = [...projects, { id: projectId, name: details.newProjectName.trim(), area: details.area, category, description: "", color: "sage", milestones: [] }];
   }
-  let taskId = tasks.find((task) => task.id === details.taskId)?.id;
+  let taskId = selectedTask?.id;
   if (projectId && details.area === "be" && details.createTask) throw new Error("Be projects contain time logs, not tasks.");
   if (details.createTask) {
+    if (!details.title?.trim()) throw new Error("Give the new task a name.");
     if (details.newTaskDueDate && !isValidDueDate(details.newTaskDueDate)) throw new Error("Choose a valid task due date.");
     taskId = makeId();
     tasks = [...tasks, { id: taskId, title, area: details.area, category, projectId, dueDate: details.newTaskDueDate || undefined, completed: false, status: "in_progress" }];
