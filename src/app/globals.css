@@ -829,7 +829,7 @@ h1 em { @apply [color:inherit] [font-style:normal] [font-weight:inherit]; }
 .floating-timer > .icon-button { @apply shrink-0 [background:#fff] [color:#181818]; }
 
 .toast {
-  @apply fixed left-[calc(218px_+_(100%_-_218px)_/_2)] bottom-[26px] z-[120];
+  @apply fixed left-[calc(218px_+_(100%_-_218px)_/_2)] bottom-[26px] z-[1100];
   transform: translate(-50%, 15px);
   @apply [background:#181818] [border:1px_solid_#333] text-white rounded-[30px] p-[15px_19px] [box-shadow:0_5px_30px_#00000015]
     flex items-center gap-2.5 text-[12px] leading-[1.6] opacity-[0] pointer-events-none;
@@ -2298,3 +2298,9 @@ h1 em { @apply [color:inherit] [font-style:normal] [font-weight:inherit]; }
   .topbar .area-switch button { @apply p-[8px_9px] gap-[5px]; }
   .header-actions { @apply gap-1.5; }
 }
+
+/* Keep timer setup above an open task drawer and use the homepage card unchanged. */
+.timer-start-backdrop { @apply z-[1000]; }
+.timer-start-modal { @apply p-4; }
+.timer-start-modal .modal-header { @apply px-2 pt-2; }
+.timer-start-modal .focus-card { @apply h-auto; }

@@ -14,7 +14,7 @@ const statusNames = { todo: "To do", in_progress: "In progress", done: "Done" };
 type TaskChanges = Pick<Task, "title" | "description" | "notes" | "dueDate">;
 interface Props {
   today: string; state: PrototypeState; selected: string | null; timer: ActiveTimer | null; seconds: number;
-  onPause: () => void; onFinish: () => void;
+  onPause: () => void; onResume: () => void; onFinish: () => void;
   onToggle: (id: string) => void; onFocus: (id: string) => void;
   onStatus: (id: string, status: TaskStatus) => void;
   onEdit: (id: string, changes: Partial<TaskChanges>) => void;
@@ -53,7 +53,7 @@ function TaskDetail(props: Props & { task: Task }) {
       <label className="task-panel-status">Status<select aria-label="Status" value={status} disabled={!!task.archivedAt} onChange={(event) => props.onStatus(task.id, event.target.value as TaskStatus)}>{Object.entries(statusNames).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
     </div>
     {!task.archivedAt && !task.completed && <div className="task-panel-focus">
-      <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => active && timer?.countdownCompleted ? props.onFinish() : active && timer?.runningSince !== null ? props.onPause() : props.onFocus(task.id)}><Play size={14} />{active ? timer?.countdownCompleted ? "Review session" : timer?.runningSince !== null ? "Pause focus" : "Resume focus" : "Start focus"}</button>
+      <button className="primary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-ink text-white px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={() => active && timer?.countdownCompleted ? props.onFinish() : active && timer?.runningSince !== null ? props.onPause() : active ? props.onResume() : props.onFocus(task.id)}><Play size={14} />{active ? timer?.countdownCompleted ? "Review session" : timer?.runningSince !== null ? "Pause focus" : "Resume focus" : "Start focus"}</button>
       {active && <button className="secondary-button inline-flex items-center justify-center gap-[10px] rounded-[25px] bg-white text-[#333] border border-solid border-[#dedede] px-[18px] py-[13px] min-h-[44px] text-[12px] leading-[1.5] font-semibold" onClick={props.onFinish}>Finish</button>}
     </div>}
     {active && <p className="task-active-timer" role="status">{timer?.countdownCompleted ? "Ready to review" : timer?.mode === "pomodoro" && timer.pomodoro?.phase === "break" ? "Pomodoro break" : timer?.runningSince !== null ? "Focus in progress" : "Focus paused"} · {clock(timer ? timerDisplay(timer, Date.now()) : seconds)}<span>{timer?.mode === "pomodoro" ? "Marking this task Done opens the focus log review." : "Marking this task Done will save this session automatically."}</span></p>}

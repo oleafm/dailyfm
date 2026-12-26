@@ -67,7 +67,7 @@ export function Modal({
   }, []);
   return (
     <div
-      className={`${presentation === "drawer" ? "drawer-backdrop" : "modal-backdrop"} ${className === "session-review-modal" ? "session-review-backdrop" : ""}`}
+      className={`${presentation === "drawer" ? "drawer-backdrop" : "modal-backdrop"} ${className === "session-review-modal" ? "session-review-backdrop" : className === "timer-start-modal" ? "timer-start-backdrop" : ""}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

@@ -24,7 +24,7 @@ Validate types with `npx tsc --noEmit`. For real accounts and persistent time lo
 
 - **Today:** tap a grid square to open a daily summary; change the date range; inspect streaks and the momentum explanation.
 - **Do / Be:** switch between work intentions and life activities. Add and complete tasks. Log a walk with duration and distance, or another activity in Move, Learn, Create, Explore, People, Reflect, or Rest.
-- **Focus:** choose a task, start, pause, resume, and finish a count-up session. Save a “What changed?” note. The running timer survives reloads and is accessible from other screens.
+- **Focus:** start, pause, resume, and finish a Stopwatch, Countdown, or Pomodoro session. Task and project start buttons open the same timer card used on Today, letting you choose a mode before starting. Each project remembers its own last selection and settings in this browser, separately from Today; projects without a saved selection start with Stopwatch. Standalone tasks remember their own selection. Finish the existing session before starting another; paused sessions can still resume directly. Save a “What changed?” note. The running timer survives reloads and is accessible from other screens. Run `npm run test:timer-preferences` for preference checks.
 - **Projects:** see focused time, sessions, active days, and completed tasks. Create a project; add or complete your own milestones.
 - **Check-in:** record mood, what moved forward, and what is on your mind. Revisit and edit the same day's entry.
 - **Memories:** create Explore / Build / Stretch invitations, add an experience with a note, record whether you would do it again, and browse the archive. Photo uploads and photo displays are deferred until after MVP.

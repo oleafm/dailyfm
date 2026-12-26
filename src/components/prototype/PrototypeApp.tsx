@@ -1,4 +1,6 @@
 "use client";
+import TimerStartModal from "./TimerStartModal";
+import { defaultTimerPreferences, parseTimerPreferences, timerPreferenceScope, TimerPreferences } from "@/lib/prototype/timer-preferences";
 import HomeFlipClock from "./HomeFlipClock";
 import { useLocalToday } from "./useLocalToday";
 import { isValidDueDate } from "@/lib/prototype/task-dates";
@@ -145,6 +147,8 @@ function Workspace({
     [toast, setToast] = useState("");
   const [timer, setTimer] = useState<ActiveTimer | null>(null),
     [now, setNow] = useState(Date.now());
+  const [timerStart, setTimerStart] = useState<{ taskId?: string; projectId?: string; scope: string } | null>(null);
+  const [contextPreferences, setContextPreferences] = useState<Record<string, TimerPreferences>>({});
   const [timerMode, setTimerMode] = useState<TimerMode>("stopwatch");
   const [countdownMinutes, setCountdownMinutes] = useState(25);
   const [pomodoroSettings, setPomodoroSettings] = useState({ focusSeconds: 1500, breakSeconds: 300, totalSessions: 4 });
@@ -173,6 +177,7 @@ function Workspace({
   const floatingVisible = !!timer && (view !== "today" || !focusVisible);
   useEffect(() => {
     if (!dataReady) return;
+    try { setContextPreferences(parseTimerPreferences(localStorage.getItem(`${timerKey}:context-preferences`))); } catch { /* Use defaults when storage is unavailable. */ }
     try {
       const preferences = JSON.parse(localStorage.getItem(`${timerKey}:preferences`) || "null");
       if (preferences) {
@@ -229,6 +234,10 @@ function Workspace({
     if (!ready) return;
     try { localStorage.setItem(`${timerKey}:preferences`, JSON.stringify({ mode: timerMode, minutes: countdownMinutes, sound: soundEnabled, pomodoro: pomodoroSettings })); } catch { /* Timer controls still work without saved preferences. */ }
   }, [ready, timerKey, timerMode, countdownMinutes, soundEnabled, pomodoroSettings]);
+  useEffect(() => {
+    if (!ready) return;
+    try { localStorage.setItem(`${timerKey}:context-preferences`, JSON.stringify(contextPreferences)); } catch { /* Preferences still work for this visit. */ }
+  }, [ready, timerKey, contextPreferences]);
   useEffect(() => {
     if (!timer?.runningSince) return;
     const update = () => setNow(Date.now());
@@ -301,6 +310,8 @@ function Workspace({
   }, [timer, now, ready]);
   const activeTask = state.tasks.find((t) => t.id === timer?.taskId);
   const activeProject = state.projects.find((project) => project.id === timer?.projectId);
+  const startingTask = state.tasks.find(task => task.id === timerStart?.taskId);
+  const startingProject = state.projects.find(project => project.id === timerStart?.projectId);
   const todays = state.activities.filter((a) => a.date === today);
   const checkIn = state.checkIns.find((c) => c.date === today);
   const close = () => setDialog(null);
@@ -349,11 +360,20 @@ function Workspace({
       navigate("projects", state.tasks.find((task) => task.id === selectedTask)?.projectId || null);
     } else { url.searchParams.delete("task"); window.history.pushState(null,"",url.pathname+url.search); }
   }
-  function startTimer(id?: string, projectId?: string) {
+  function requestTimer(id?: string, projectId?: string) {
+    if (timer) { setToast("Finish your current session first, then try again. One thing at a time."); return; }
+    const task = state.tasks.find(task => task.id === id);
+    if (task?.completed || task?.archivedAt) { setToast("Reopen or restore this task before starting focus."); return; }
+    const contextProjectId = task ? task.projectId : projectId;
+    if (state.projects.find(project => project.id === contextProjectId)?.completedAt) { setToast("Reopen this project before starting focus."); return; }
+    setTimerStart({ taskId: id, projectId: contextProjectId, scope: timerPreferenceScope(contextProjectId, id) });
+  }
+  function startTimer(id?: string, projectId?: string, preferences: TimerPreferences = { mode: timerMode, minutes: countdownMinutes, sound: soundEnabled, pomodoro: pomodoroSettings }) {
+    const { mode, minutes, sound, pomodoro } = preferences;
     if (timer?.countdownCompleted) { setDialog({ type: "session" }); return; }
-    if (!timer && timerMode === "pomodoro" && !validPomodoroSettings(pomodoroSettings)) { setToast("Choose 1–180 focus minutes, 1–60 break minutes, and 1–12 sessions."); return; }
-    if (!timer && timerMode === "countdown" && (!Number.isInteger(countdownMinutes) || countdownMinutes < 1 || countdownMinutes > 1440)) { setToast("Choose a countdown between 1 and 1,440 minutes."); return; }
-    if ((timer ? timer.mode !== "stopwatch" && timer.soundEnabled !== false : timerMode !== "stopwatch" && soundEnabled)) armSound();
+    if (!timer && mode === "pomodoro" && !validPomodoroSettings(pomodoro)) { setToast("Choose 1–180 focus minutes, 1–60 break minutes, and 1–12 sessions."); return; }
+    if (!timer && mode === "countdown" && (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440)) { setToast("Choose a countdown between 1 and 1,440 minutes."); return; }
+    if ((timer ? timer.mode !== "stopwatch" && timer.soundEnabled !== false : mode !== "stopwatch" && sound)) armSound();
     const selected = state.tasks.find((task) => task.id === id);
     if (selected?.completed || selected?.archivedAt) { setToast("Reopen or restore this task before starting focus."); return; }
 
@@ -371,10 +391,10 @@ function Workspace({
       current
         ? { ...current, endedAt: undefined, runningSince: current.runningSince || time }
         : {
-            mode: timerMode,
-            pomodoro: timerMode === "pomodoro" ? { ...pomodoroSettings, phase: "focus", session: 1, phaseStartedAt: new Date(time).toISOString(), logs: [] } : undefined,
-            targetSeconds: timerMode === "countdown" ? countdownMinutes * 60 : undefined,
-            soundEnabled,
+            mode,
+            pomodoro: mode === "pomodoro" ? { ...pomodoro, phase: "focus", session: 1, phaseStartedAt: new Date(time).toISOString(), logs: [] } : undefined,
+            targetSeconds: mode === "countdown" ? minutes * 60 : undefined,
+            soundEnabled: sound,
             taskId: id,
             projectId: contextProjectId,
             area: selected?.area || (contextProject ? projectArea(contextProject) : area),
@@ -383,19 +403,7 @@ function Workspace({
             runningSince: time,
           },
     );
-  }
-  function focusTask(id: string) {
-    startTimer(id);
-    const task = state.tasks.find((t) => t.id === id);
-    navigate("today", null, !timer && task ? task.area : area);
-    setTimeout(
-      () =>
-        focusRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        }),
-      80,
-    );
+    return true;
   }
   function pauseTimer() {
     const time = Date.now();
@@ -617,7 +625,7 @@ function Workspace({
             </button>
           </div>}
           <div className="header-actions">
-            {!timer && <button className="header-focus" onClick={() => startTimer()} aria-label="Start new focus">
+            {!timer && <button className="header-focus" onClick={() => view === "today" && !selectedTask ? startTimer() : requestTimer(selectedTask || undefined, selectedProject || undefined)} aria-label="Start new focus">
               <span className="header-focus-play"><Play size={14} fill="currentColor" /></span>
               <span className="header-focus-label">Start new focus</span>
             </button>}
@@ -723,7 +731,7 @@ function Workspace({
                     area={area}
                     tasks={state.tasks.filter(task => !task.projectId || !state.projects.some(project => project.id === task.projectId && projectArea(project) === "be"))}
                     onToggle={toggleTask}
-                    onFocus={focusTask}
+                    onFocus={requestTimer}
                     onOpen={openTask}
                     onNew={() => setDialog({ type: area === "be" ? "activity" : "task" })}
                     onCategory={(category) =>
@@ -770,8 +778,8 @@ function Workspace({
               onNew={() => setDialog({ type: "project" })}
               onToggleTask={toggleTask}
               onOpenTask={openTask}
-              onFocus={(id) => startTimer(id)}
-              onProjectFocus={(id) => startTimer(undefined, id)}
+              onFocus={(id) => requestTimer(id)}
+              onProjectFocus={(id) => requestTimer(undefined, id)}
               activeTimerProject={timer?.projectId || state.tasks.find(t => t.id === timer?.taskId)?.projectId}
               onCompleteProject={(id, completed) => {
                 if (completed && timer && (timer.projectId === id || state.tasks.find(t => t.id === timer.taskId)?.projectId === id)) return;
@@ -875,9 +883,21 @@ function Workspace({
       {selectedTask && <Modal presentation="drawer" title="Task details" onClose={closeTask}>
         {account && saveStatus === "error" && <div className="account-save-status has-error" role="alert">Changes aren’t saved to your account yet. Keep this tab open and retry.<button className="text-button inline-flex items-center justify-center gap-[9px] px-0 py-[5px] text-[11px] font-semibold leading-[1.5] text-[#333]" onClick={retry}>Retry save</button></div>}
         <TasksView today={today} state={state} selected={selectedTask} timer={timer} seconds={seconds}
-          onPause={pauseTimer} onFinish={stopTimer} onToggle={toggleTask} onStatus={setTaskStatus} onFocus={(id) => startTimer(id)} onEdit={editTask} onArchive={archiveTask}
+          onPause={pauseTimer} onResume={() => startTimer(timer?.taskId)} onFinish={stopTimer} onToggle={toggleTask} onStatus={setTaskStatus} onFocus={(id) => requestTimer(id)} onEdit={editTask} onArchive={archiveTask}
           onSession={(id, taskId, note) => setState((current) => editTaskSession(current, id, taskId, note))} />
       </Modal>}
+      {timerStart && <TimerStartModal
+        task={startingTask}
+        projectName={startingProject?.name}
+        area={startingTask?.area || (startingProject ? projectArea(startingProject) : area)}
+        preferences={contextPreferences[timerStart.scope] || defaultTimerPreferences}
+        onChange={preferences => setContextPreferences(current => ({ ...current, [timerStart.scope]: preferences }))}
+        onStart={() => {
+          if (timer) { setToast("Finish your current session first, then try again. One thing at a time."); return; }
+          if (startTimer(timerStart.taskId, timerStart.projectId, contextPreferences[timerStart.scope] || defaultTimerPreferences)) setTimerStart(null);
+        }}
+        onPreviewSound={previewSound} onClose={() => setTimerStart(null)}
+      />}
       {dialog?.type === "task" && (
         <Modal presentation="drawer"
           title="A small intention."
